@@ -146,7 +146,7 @@ export default function OverlayAgentSelect() {
   const rightSideColor = rightSide === 'ATK' ? '#ff4655' : '#2ee6c5';
 
   return (
-    <div className="as-root" data-state={dataState} data-intro={portraitIntro ? 'true' : 'false'} data-has-sponsors={visibleSponsors.length > 0 ? 'true' : 'false'} data-animations={state.animation !== false ? 'on' : 'off'} key={`${dataState}-${state.revealNonce || 0}`} style={{ '--as-font-team': fontTeam || 'inherit', '--as-font-ui': fontUI || 'inherit', '--timer-progress': progress, '--as-team-a': leftSideColor, '--as-team-b': rightSideColor }}>
+    <div className="as-root" data-state={dataState} data-intro={portraitIntro ? 'true' : 'false'} data-animations={state.animation !== false ? 'on' : 'off'} key={`${dataState}-${state.revealNonce || 0}`} style={{ '--as-font-team': fontTeam || 'inherit', '--as-font-ui': fontUI || 'inherit', '--timer-progress': progress, '--as-team-a': leftSideColor, '--as-team-b': rightSideColor }}>
       <div className="as-header">
         <div className="as-header-left">
           {leftTeam.logo ? <img className="as-team-logo" src={leftTeam.logo} alt="" /> : <img className="as-team-logo as-team-logo-default" src="/default-team-logo.png" alt={leftTeam.shortTag || leftTeam.name} />}
@@ -182,16 +182,16 @@ export default function OverlayAgentSelect() {
           <div className="as-center-bottom-fade" />
           <div className="as-center-scrim" />
           <div className="as-map-label">{mapName}</div>
-          <img src="/default-team-logo.png" alt="" style={{ position: 'absolute', bottom: 12, left: '50%', transform: 'translateX(-50%)', width: 20, height: 20, objectFit: 'contain', filter: 'brightness(0) invert(1)', zIndex: 2 }} />
+          <div className="as-center-sponsor">
+            {visibleSponsors.length > 0 ? (
+              <SponsorRotator sponsors={visibleSponsors} holdSeconds={sponsorHoldSeconds} animate={sponsorsAnimated} />
+            ) : (
+              <img className="as-center-default-logo" src="/default-team-logo.png" alt="" />
+            )}
+          </div>
         </div>
         {rightTeam.players.map((p, i) => renderSlot('right', i, p))}
       </div>
-
-      {visibleSponsors.length > 0 && (
-        <div className="as-sponsor-bar">
-          <SponsorRotator sponsors={visibleSponsors} holdSeconds={sponsorHoldSeconds} animate={sponsorsAnimated} />
-        </div>
-      )}
 
     </div>
   );

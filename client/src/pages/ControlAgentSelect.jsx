@@ -212,7 +212,7 @@ export default function ControlAgentSelect() {
   const showSponsors = state.showSponsors !== false;
   const sponsorAnimation = state.sponsorAnimation !== false;
   const sponsorHoldSeconds = Math.max(1, Number(state.sponsorHoldSeconds) || 5);
-  const overlayHeight = sponsors.length > 0 && showSponsors ? 336 : 294;
+  const overlayHeight = 294;
   const previewHeight = Math.round(overlayHeight * previewScale);
 
   const addSponsors = async (files) => {
@@ -504,7 +504,7 @@ export default function ControlAgentSelect() {
             </button>
           </div>
           {sponsors.length === 0 ? (
-            <div className="cas-sponsor-empty">No sponsor images yet. Upload one or more images to show them in the overlay sponsor bar.</div>
+            <div className="cas-sponsor-empty">No sponsor images yet. Upload one or more images to show them in the center map card. The default logo shows when none are uploaded.</div>
           ) : (
             <div className="cas-sponsor-list">
               {sponsors.map((src, i) => (

@@ -115,7 +115,7 @@ export default function OverlayAgentSelect() {
           <img className="as-center-map-img" src={`/maps/tall/${mapName.charAt(0)}${mapName.slice(1).toLowerCase()}.webp`} alt={mapName} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
           <div className="as-center-scrim" />
           <div className="as-map-label">{mapName}</div>
-          <img src="/agents/Icon.webp" alt="" style={{ position: 'absolute', bottom: 12, left: '50%', transform: 'translateX(-50%)', width: 20, height: 20, objectFit: 'contain', filter: 'brightness(0) invert(1)', zIndex: 3 }} />
+          <img src="/default-team-logo.png" alt="" style={{ position: 'absolute', bottom: 12, left: '50%', transform: 'translateX(-50%)', width: 20, height: 20, objectFit: 'contain', filter: 'brightness(0) invert(1)', zIndex: 3 }} />
         </div>
         {rightTeam.players.map((p, i) => renderSlot('right', i, p))}
       </div>

@@ -17,6 +17,62 @@ function WipeLayer({ isIntro }) {
   return <div className={`as-card-wipe as-color-wipe ${modeRef.current ? 'as-wipe-intro' : 'as-wipe-swap'}`} />;
 }
 
+function SponsorRotator({ sponsors, holdSeconds, animate }) {
+  const count = sponsors.length;
+  const [index, setIndex] = useState(0);
+  const [phase, setPhase] = useState('in');
+  const holdMs = Math.max(1, Number(holdSeconds) || 5) * 1000;
+  const activeIndex = index < count ? index : 0;
+
+  useEffect(() => {
+    if (index >= count && count > 0) {
+      setIndex(0);
+      setPhase('in');
+    }
+  }, [count, index]);
+
+  useEffect(() => {
+    if (!animate || count < 2) return undefined;
+    if (phase === 'in') {
+      const id = setTimeout(() => setPhase('hold'), 400);
+      return () => clearTimeout(id);
+    }
+    if (phase === 'hold') {
+      const id = setTimeout(() => setPhase('out'), holdMs);
+      return () => clearTimeout(id);
+    }
+    if (phase === 'out') {
+      const id = setTimeout(() => {
+        setIndex((i) => (i + 1) % count);
+        setPhase('in');
+      }, 400);
+      return () => clearTimeout(id);
+    }
+    return undefined;
+  }, [phase, animate, count, holdMs]);
+
+  const preloadSrc = animate && count > 1 ? sponsors[(activeIndex + 1) % count] : null;
+
+  useEffect(() => {
+    if (!preloadSrc) return;
+    const img = new Image();
+    img.src = preloadSrc;
+  }, [preloadSrc]);
+
+  if (count === 0) return null;
+  if (count === 1) return <img className="as-sponsor-logo as-sponsor-static" src={sponsors[0]} alt="Sponsor 1" />;
+  if (!animate) return <img className="as-sponsor-logo as-sponsor-static" src={sponsors[activeIndex]} alt={`Sponsor ${activeIndex + 1}`} />;
+
+  return (
+    <img
+      key={activeIndex}
+      className={`as-sponsor-logo as-sponsor-${phase}`}
+      src={sponsors[activeIndex]}
+      alt={`Sponsor ${activeIndex + 1}`}
+    />
+  );
+}
+
 export default function OverlayAgentSelect() {
   const [state] = useAgentSelectState();
   const dataState = state.dataState === 'closing' ? 'closing' : (state.isVisible ? 'open' : 'hidden');
@@ -37,7 +93,9 @@ export default function OverlayAgentSelect() {
 
   if (dataState === 'hidden') return null;
 
-  const { leftTeam, rightTeam, mapName, timer, activeSlot, flashSlots, fontTeam, fontUI, seriesA, seriesB, playerNameColor, sponsors = [] } = state;
+  const { leftTeam, rightTeam, mapName, timer, activeSlot, flashSlots, fontTeam, fontUI, seriesA, seriesB, playerNameColor, sponsors = [], sponsorHoldSeconds = 5, sponsorAnimation = true, showSponsors = true } = state;
+  const visibleSponsors = showSponsors !== false ? sponsors : [];
+  const sponsorsAnimated = sponsorAnimation !== false && state.animation !== false;
   const progress = timer.total > 0 ? timer.remaining / timer.total : 0;
   const ts = timerState(timer.remaining);
 
@@ -80,7 +138,7 @@ export default function OverlayAgentSelect() {
   const rightSideColor = rightSide === 'ATK' ? '#ff4655' : '#2ee6c5';
 
   return (
-    <div className="as-root" data-state={dataState} data-has-sponsors={sponsors.length > 0 ? 'true' : 'false'} data-animations={state.animation !== false ? 'on' : 'off'} key={`${dataState}-${state.revealNonce || 0}`} style={{ '--as-font-team': fontTeam || 'inherit', '--as-font-ui': fontUI || 'inherit', '--timer-progress': progress, '--as-team-a': leftSideColor, '--as-team-b': rightSideColor }}>
+    <div className="as-root" data-state={dataState} data-has-sponsors={visibleSponsors.length > 0 ? 'true' : 'false'} data-animations={state.animation !== false ? 'on' : 'off'} key={`${dataState}-${state.revealNonce || 0}`} style={{ '--as-font-team': fontTeam || 'inherit', '--as-font-ui': fontUI || 'inherit', '--timer-progress': progress, '--as-team-a': leftSideColor, '--as-team-b': rightSideColor }}>
       <div className="as-header">
         <div className="as-header-left">
           {leftTeam.logo ? <img className="as-team-logo" src={leftTeam.logo} alt="" /> : <img className="as-team-logo as-team-logo-default" src="/default-team-logo.png" alt={leftTeam.shortTag || leftTeam.name} />}
@@ -120,11 +178,9 @@ export default function OverlayAgentSelect() {
         {rightTeam.players.map((p, i) => renderSlot('right', i, p))}
       </div>
 
-      {sponsors.length > 0 && (
+      {visibleSponsors.length > 0 && (
         <div className="as-sponsor-bar">
-          {sponsors.map((src, i) => (
-            <img key={`${i}-${src.slice(-16)}`} className="as-sponsor-logo" src={src} alt={`Sponsor ${i + 1}`} />
-          ))}
+          <SponsorRotator sponsors={visibleSponsors} holdSeconds={sponsorHoldSeconds} animate={sponsorsAnimated} />
         </div>
       )}
 

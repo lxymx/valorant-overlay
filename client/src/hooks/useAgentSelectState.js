@@ -12,6 +12,9 @@ export const DEFAULT_AS_STATE = {
   fontUI: 'dinnextw1g',
   playerNameColor: '#e8d59b',
   sponsors: [],
+  sponsorHoldSeconds: 5,
+  sponsorAnimation: true,
+  showSponsors: true,
   leftTeam: {
     name: 'VARREL',
     shortTag: 'VAR',

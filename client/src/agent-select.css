@@ -60,7 +60,34 @@ html:has(.as-overlay-route) #root,
   max-height: 28px;
   object-fit: contain;
   flex-shrink: 0;
-  opacity: 0.92;
+}
+
+.as-sponsor-static {
+  opacity: 1;
+}
+
+.as-sponsor-in {
+  opacity: 0;
+  animation: asSponsorFadeIn 400ms ease-in-out both;
+}
+
+.as-sponsor-hold {
+  opacity: 1;
+}
+
+.as-sponsor-out {
+  opacity: 1;
+  animation: asSponsorFadeOut 400ms ease-in-out both;
+}
+
+@keyframes asSponsorFadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes asSponsorFadeOut {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 @keyframes asRootEnter {

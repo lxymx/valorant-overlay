@@ -209,7 +209,10 @@ export default function ControlAgentSelect() {
   });
 
   const sponsors = state.sponsors || [];
-  const overlayHeight = sponsors.length > 0 ? 336 : 294;
+  const showSponsors = state.showSponsors !== false;
+  const sponsorAnimation = state.sponsorAnimation !== false;
+  const sponsorHoldSeconds = Math.max(1, Number(state.sponsorHoldSeconds) || 5);
+  const overlayHeight = sponsors.length > 0 && showSponsors ? 336 : 294;
   const previewHeight = Math.round(overlayHeight * previewScale);
 
   const addSponsors = async (files) => {
@@ -217,6 +220,16 @@ export default function ControlAgentSelect() {
     if (!list.length) return;
     const urls = (await Promise.all(list.map((f) => fileToSponsorDataUrl(f).catch(() => null)))).filter(Boolean);
     if (urls.length) update((p) => ({ ...p, sponsors: [...(p.sponsors || []), ...urls] }));
+  };
+
+  const moveSponsor = (index, direction) => {
+    update((p) => {
+      const list = [...(p.sponsors || [])];
+      const target = index + direction;
+      if (target < 0 || target >= list.length) return p;
+      [list[index], list[target]] = [list[target], list[index]];
+      return { ...p, sponsors: list };
+    });
   };
 
   const renderTeamColumn = (side) => {
@@ -459,6 +472,37 @@ export default function ControlAgentSelect() {
               )}
             </div>
           </div>
+          <div className="cas-sponsor-controls">
+            <label className="cas-inline-field">
+              Hold Duration (seconds)
+              <input
+                className="cas-input"
+                type="number"
+                min="1"
+                step="1"
+                value={sponsorHoldSeconds}
+                onChange={(e) => update({ sponsorHoldSeconds: Math.max(1, Math.floor(Number(e.target.value) || 1)) })}
+                style={{ width: 72 }}
+                aria-label="Sponsor hold duration in seconds"
+              />
+            </label>
+            <button
+              type="button"
+              className={`cas-anim-pill ${showSponsors ? 'on' : 'off'}`}
+              onClick={() => update({ showSponsors: !showSponsors })}
+            >
+              <span className="cas-dot" />
+              Show Sponsors {showSponsors ? 'ON' : 'OFF'}
+            </button>
+            <button
+              type="button"
+              className={`cas-anim-pill ${sponsorAnimation ? 'on' : 'off'}`}
+              onClick={() => update({ sponsorAnimation: !sponsorAnimation })}
+            >
+              <span className="cas-dot" />
+              Animation {sponsorAnimation ? 'ON' : 'OFF'}
+            </button>
+          </div>
           {sponsors.length === 0 ? (
             <div className="cas-sponsor-empty">No sponsor images yet. Upload one or more images to show them in the overlay sponsor bar.</div>
           ) : (
@@ -466,6 +510,28 @@ export default function ControlAgentSelect() {
               {sponsors.map((src, i) => (
                 <div key={`${i}-${src.slice(-16)}`} className="cas-sponsor-item">
                   <img className="cas-sponsor-thumb" src={src} alt={`Sponsor ${i + 1}`} />
+                  <div className="cas-sponsor-order">
+                    <button
+                      type="button"
+                      className="cas-sponsor-move"
+                      onClick={() => moveSponsor(i, -1)}
+                      disabled={i === 0}
+                      title="Move sponsor earlier"
+                      aria-label={`Move sponsor ${i + 1} earlier`}
+                    >
+                      ‹
+                    </button>
+                    <button
+                      type="button"
+                      className="cas-sponsor-move"
+                      onClick={() => moveSponsor(i, 1)}
+                      disabled={i === sponsors.length - 1}
+                      title="Move sponsor later"
+                      aria-label={`Move sponsor ${i + 1} later`}
+                    >
+                      ›
+                    </button>
+                  </div>
                   <button
                     type="button"
                     className="cas-sponsor-remove"

@@ -12,16 +12,11 @@ It includes a 4-item sidebar (Workspace, Teams, Leagues, Test), a VCT-style Agen
 │   ├── public/          # Served assets: fonts, portraits, agents, maps, roles
 │   └── src/             # Pages, styles, hooks, and portrait mapping
 ├── server/              # Express settings API (port 4000)
-├── agent-portraits/     # Source portrait assets
-├── agents/              # Source agent icon assets
-├── fonts/               # Source font assets
-├── maps/                # Source map assets
-├── roles/               # Source role icon assets
 ├── deploy.json          # Sites deploy config (entrypoint: worker.js)
 └── worker.js            # Static SPA worker
 ```
 
-The app runs on the client's local assets. No external image CDN is needed.
+All images, portraits, fonts, maps, roles, and logos live in `client/public/`. Files that Vite imports directly, if any, go in `client/src/assets/`. The app runs on local assets and needs no external image CDN.
 
 ## Requirements
 

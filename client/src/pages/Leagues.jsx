@@ -1,0 +1,1 @@
+export default function Leagues() { return <div><h2>Leagues</h2><p className="muted">League presets saved here.</p></div>; }

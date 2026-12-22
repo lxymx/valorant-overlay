@@ -1,0 +1,176 @@
+[
+  {
+    "name": "dinnextw1g",
+    "family": "dinnextw1g",
+    "path": "/fonts/DINNextW1G/dinnextw1g.otf",
+    "format": "opentype"
+  },
+  {
+    "name": "dinnextw1g black",
+    "family": "dinnextw1g black",
+    "path": "/fonts/DINNextW1G/dinnextw1g_black.otf",
+    "format": "opentype"
+  },
+  {
+    "name": "dinnextw1g blackitalic",
+    "family": "dinnextw1g blackitalic",
+    "path": "/fonts/DINNextW1G/dinnextw1g_blackitalic.otf",
+    "format": "opentype"
+  },
+  {
+    "name": "dinnextw1g bold",
+    "family": "dinnextw1g bold",
+    "path": "/fonts/DINNextW1G/dinnextw1g_bold.otf",
+    "format": "opentype"
+  },
+  {
+    "name": "dinnextw1g bolditalic",
+    "family": "dinnextw1g bolditalic",
+    "path": "/fonts/DINNextW1G/dinnextw1g_bolditalic.otf",
+    "format": "opentype"
+  },
+  {
+    "name": "dinnextw1g heavy",
+    "family": "dinnextw1g heavy",
+    "path": "/fonts/DINNextW1G/dinnextw1g_heavy.otf",
+    "format": "opentype"
+  },
+  {
+    "name": "dinnextw1g heavyitalic",
+    "family": "dinnextw1g heavyitalic",
+    "path": "/fonts/DINNextW1G/dinnextw1g_heavyitalic.otf",
+    "format": "opentype"
+  },
+  {
+    "name": "dinnextw1g italic",
+    "family": "dinnextw1g italic",
+    "path": "/fonts/DINNextW1G/dinnextw1g_italic.otf",
+    "format": "opentype"
+  },
+  {
+    "name": "dinnextw1g light",
+    "family": "dinnextw1g light",
+    "path": "/fonts/DINNextW1G/dinnextw1g_light.otf",
+    "format": "opentype"
+  },
+  {
+    "name": "dinnextw1g lightitalic",
+    "family": "dinnextw1g lightitalic",
+    "path": "/fonts/DINNextW1G/dinnextw1g_lightitalic.otf",
+    "format": "opentype"
+  },
+  {
+    "name": "dinnextw1g medium",
+    "family": "dinnextw1g medium",
+    "path": "/fonts/DINNextW1G/dinnextw1g_medium.otf",
+    "format": "opentype"
+  },
+  {
+    "name": "dinnextw1g mediumitalic",
+    "family": "dinnextw1g mediumitalic",
+    "path": "/fonts/DINNextW1G/dinnextw1g_mediumitalic.otf",
+    "format": "opentype"
+  },
+  {
+    "name": "dinnextw1g ultralight",
+    "family": "dinnextw1g ultralight",
+    "path": "/fonts/DINNextW1G/dinnextw1g_ultralight.otf",
+    "format": "opentype"
+  },
+  {
+    "name": "dinnextw1g ultralightitalic",
+    "family": "dinnextw1g ultralightitalic",
+    "path": "/fonts/DINNextW1G/dinnextw1g_ultralightitalic.otf",
+    "format": "opentype"
+  },
+  {
+    "name": "Foundry Gridnik W03 Bold",
+    "family": "Foundry Gridnik W03 Bold",
+    "path": "/fonts/FoundryGridnikW03/Foundry Gridnik W03 Bold.ttf",
+    "format": "truetype"
+  },
+  {
+    "name": "FoundryGridnikW03 ExtraBold",
+    "family": "FoundryGridnikW03 ExtraBold",
+    "path": "/fonts/FoundryGridnikW03/FoundryGridnikW03-ExtraBold.ttf",
+    "format": "truetype"
+  },
+  {
+    "name": "NotoSansJP Bold",
+    "family": "NotoSansJP Bold",
+    "path": "/fonts/NotoSansMono/NotoSansJP-Bold.ttf",
+    "format": "truetype"
+  },
+  {
+    "name": "NotoSansJP Medium",
+    "family": "NotoSansJP Medium",
+    "path": "/fonts/NotoSansMono/NotoSansJP-Medium.ttf",
+    "format": "truetype"
+  },
+  {
+    "name": "NotoSansJP Regular",
+    "family": "NotoSansJP Regular",
+    "path": "/fonts/NotoSansMono/NotoSansJP-Regular.ttf",
+    "format": "truetype"
+  },
+  {
+    "name": "NotoSansKR Bold",
+    "family": "NotoSansKR Bold",
+    "path": "/fonts/NotoSansMono/NotoSansKR-Bold.ttf",
+    "format": "truetype"
+  },
+  {
+    "name": "NotoSansKR Medium",
+    "family": "NotoSansKR Medium",
+    "path": "/fonts/NotoSansMono/NotoSansKR-Medium.ttf",
+    "format": "truetype"
+  },
+  {
+    "name": "NotoSansKR Regular",
+    "family": "NotoSansKR Regular",
+    "path": "/fonts/NotoSansMono/NotoSansKR-Regular.ttf",
+    "format": "truetype"
+  },
+  {
+    "name": "NotoSansMono Bold",
+    "family": "NotoSansMono Bold",
+    "path": "/fonts/NotoSansMono/NotoSansMono-Bold.ttf",
+    "format": "truetype"
+  },
+  {
+    "name": "NotoSansMono Regular",
+    "family": "NotoSansMono Regular",
+    "path": "/fonts/NotoSansMono/NotoSansMono-Regular.ttf",
+    "format": "truetype"
+  },
+  {
+    "name": "NotoSansSC Bold",
+    "family": "NotoSansSC Bold",
+    "path": "/fonts/NotoSansMono/NotoSansSC-Bold.ttf",
+    "format": "truetype"
+  },
+  {
+    "name": "NotoSansSC Medium",
+    "family": "NotoSansSC Medium",
+    "path": "/fonts/NotoSansMono/NotoSansSC-Medium.ttf",
+    "format": "truetype"
+  },
+  {
+    "name": "NotoSansSC Regular",
+    "family": "NotoSansSC Regular",
+    "path": "/fonts/NotoSansMono/NotoSansSC-Regular.ttf",
+    "format": "truetype"
+  },
+  {
+    "name": "Replica Bold",
+    "family": "Replica Bold",
+    "path": "/fonts/Replica/Replica-Bold.ttf",
+    "format": "truetype"
+  },
+  {
+    "name": "Tungsten Bold",
+    "family": "Tungsten Bold",
+    "path": "/fonts/Tungsten/Tungsten-Bold.ttf",
+    "format": "truetype"
+  }
+]

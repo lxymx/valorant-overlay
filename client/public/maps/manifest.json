@@ -1,0 +1,50 @@
+[
+  {
+    "name": "ABYSS",
+    "path": "/maps/tall/Abyss.webp"
+  },
+  {
+    "name": "ASCENT",
+    "path": "/maps/tall/Ascent.webp"
+  },
+  {
+    "name": "BIND",
+    "path": "/maps/tall/Bind.webp"
+  },
+  {
+    "name": "BREEZE",
+    "path": "/maps/tall/Breeze.webp"
+  },
+  {
+    "name": "CORRODE",
+    "path": "/maps/tall/Corrode.webp"
+  },
+  {
+    "name": "FRACTURE",
+    "path": "/maps/tall/Fracture.webp"
+  },
+  {
+    "name": "HAVEN",
+    "path": "/maps/tall/Haven.webp"
+  },
+  {
+    "name": "ICEBOX",
+    "path": "/maps/tall/Icebox.webp"
+  },
+  {
+    "name": "LOTUS",
+    "path": "/maps/tall/Lotus.webp"
+  },
+  {
+    "name": "PEARL",
+    "path": "/maps/tall/Pearl.webp"
+  },
+  {
+    "name": "SPLIT",
+    "path": "/maps/tall/Split.webp"
+  },
+  {
+    "name": "SUNSET",
+    "path": "/maps/tall/Sunset.webp"
+  }
+]

@@ -1,0 +1,174 @@
+@font-face {
+  font-family: "dinnextw1g";
+  src: url("/fonts/DINNextW1G/dinnextw1g.otf") format("opentype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "dinnextw1g black";
+  src: url("/fonts/DINNextW1G/dinnextw1g_black.otf") format("opentype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "dinnextw1g blackitalic";
+  src: url("/fonts/DINNextW1G/dinnextw1g_blackitalic.otf") format("opentype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "dinnextw1g bold";
+  src: url("/fonts/DINNextW1G/dinnextw1g_bold.otf") format("opentype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "dinnextw1g bolditalic";
+  src: url("/fonts/DINNextW1G/dinnextw1g_bolditalic.otf") format("opentype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "dinnextw1g heavy";
+  src: url("/fonts/DINNextW1G/dinnextw1g_heavy.otf") format("opentype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "dinnextw1g heavyitalic";
+  src: url("/fonts/DINNextW1G/dinnextw1g_heavyitalic.otf") format("opentype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "dinnextw1g italic";
+  src: url("/fonts/DINNextW1G/dinnextw1g_italic.otf") format("opentype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "dinnextw1g light";
+  src: url("/fonts/DINNextW1G/dinnextw1g_light.otf") format("opentype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "dinnextw1g lightitalic";
+  src: url("/fonts/DINNextW1G/dinnextw1g_lightitalic.otf") format("opentype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "dinnextw1g medium";
+  src: url("/fonts/DINNextW1G/dinnextw1g_medium.otf") format("opentype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "dinnextw1g mediumitalic";
+  src: url("/fonts/DINNextW1G/dinnextw1g_mediumitalic.otf") format("opentype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "dinnextw1g ultralight";
+  src: url("/fonts/DINNextW1G/dinnextw1g_ultralight.otf") format("opentype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "dinnextw1g ultralightitalic";
+  src: url("/fonts/DINNextW1G/dinnextw1g_ultralightitalic.otf") format("opentype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Foundry Gridnik W03 Bold";
+  src: url("/fonts/FoundryGridnikW03/Foundry Gridnik W03 Bold.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "FoundryGridnikW03 ExtraBold";
+  src: url("/fonts/FoundryGridnikW03/FoundryGridnikW03-ExtraBold.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NotoSansJP Bold";
+  src: url("/fonts/NotoSansMono/NotoSansJP-Bold.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NotoSansJP Medium";
+  src: url("/fonts/NotoSansMono/NotoSansJP-Medium.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NotoSansJP Regular";
+  src: url("/fonts/NotoSansMono/NotoSansJP-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NotoSansKR Bold";
+  src: url("/fonts/NotoSansMono/NotoSansKR-Bold.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NotoSansKR Medium";
+  src: url("/fonts/NotoSansMono/NotoSansKR-Medium.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NotoSansKR Regular";
+  src: url("/fonts/NotoSansMono/NotoSansKR-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NotoSansMono Bold";
+  src: url("/fonts/NotoSansMono/NotoSansMono-Bold.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NotoSansMono Regular";
+  src: url("/fonts/NotoSansMono/NotoSansMono-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NotoSansSC Bold";
+  src: url("/fonts/NotoSansMono/NotoSansSC-Bold.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NotoSansSC Medium";
+  src: url("/fonts/NotoSansMono/NotoSansSC-Medium.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NotoSansSC Regular";
+  src: url("/fonts/NotoSansMono/NotoSansSC-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Replica Bold";
+  src: url("/fonts/Replica/Replica-Bold.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Tungsten Bold";
+  src: url("/fonts/Tungsten/Tungsten-Bold.ttf") format("truetype");
+  font-display: swap;
+}
+

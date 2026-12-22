@@ -1,0 +1,1 @@
+export default function Teams() { return <div><h2>Teams</h2><p className="muted">Team presets saved here.</p></div>; }

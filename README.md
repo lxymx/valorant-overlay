@@ -94,7 +94,7 @@ State is saved in `localStorage` and synced live through `BroadcastChannel` and 
 - Toggle **Animation ON/OFF** to show or hide the overlay with its intro/outro animation.
 - Use **Swap Sides** to swap `DEF` and `ATK` teams. Curtain, timer, and border colors follow each team's side.
 - Use **Sponsors** to upload multiple sponsor images. They show in the bottom slot of the center map card and can be removed one by one, reordered, or cleared. If none are uploaded or **Show Sponsors** is OFF, the default center logo shows.
-- In **Sponsors**, set **Hold Duration (seconds)** for the time each image stays visible, and use **Show Sponsors** and **Animation** toggles. With 2 or more images, sponsors loop with a 400ms fade in, hold, and 400ms fade out. With 1 image, the logo stays steady.
+- In **Sponsors**, set **Hold Duration (seconds)** for the time each image stays visible, and use **Show Sponsors** and **Animation** toggles. With 2 or more images, sponsors loop with hold, an 800ms ease-out fade out, a 150ms blank gap, then a 600ms ease-in-out fade in. With 1 image, the logo stays steady.
 - Use **Player Name Color** under Appearance & Settings to set the player name color with a picker or hex input.
 - Use **Copy OBS Link** to copy the overlay URL.
 - **Reset Draft** clears player picks and locks.

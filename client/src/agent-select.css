@@ -81,7 +81,7 @@ html:has(.as-overlay-route) #root,
 
 .as-sponsor-in {
   opacity: 0;
-  animation: asSponsorFadeIn 400ms ease-in-out both;
+  animation: asSponsorFadeIn 600ms ease-in-out both;
 }
 
 .as-sponsor-hold {
@@ -90,7 +90,11 @@ html:has(.as-overlay-route) #root,
 
 .as-sponsor-out {
   opacity: 1;
-  animation: asSponsorFadeOut 400ms ease-in-out both;
+  animation: asSponsorFadeOut 800ms ease-out both;
+}
+
+.as-sponsor-gap {
+  opacity: 0;
 }
 
 @keyframes asSponsorFadeIn {

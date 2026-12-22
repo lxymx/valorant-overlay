@@ -34,7 +34,7 @@ function SponsorRotator({ sponsors, holdSeconds, animate }) {
   useEffect(() => {
     if (!animate || count < 2) return undefined;
     if (phase === 'in') {
-      const id = setTimeout(() => setPhase('hold'), 400);
+      const id = setTimeout(() => setPhase('hold'), 600);
       return () => clearTimeout(id);
     }
     if (phase === 'hold') {
@@ -42,10 +42,14 @@ function SponsorRotator({ sponsors, holdSeconds, animate }) {
       return () => clearTimeout(id);
     }
     if (phase === 'out') {
+      const id = setTimeout(() => setPhase('gap'), 800);
+      return () => clearTimeout(id);
+    }
+    if (phase === 'gap') {
       const id = setTimeout(() => {
         setIndex((i) => (i + 1) % count);
         setPhase('in');
-      }, 400);
+      }, 150);
       return () => clearTimeout(id);
     }
     return undefined;

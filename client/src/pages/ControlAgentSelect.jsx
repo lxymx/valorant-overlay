@@ -12,6 +12,31 @@ const AGENT_LIST = [
   { name: 'Killjoy', role: 'Sentinel' }, { name: 'Cypher', role: 'Sentinel' }, { name: 'Sage', role: 'Sentinel' }, { name: 'Chamber', role: 'Sentinel' }, { name: 'Deadlock', role: 'Sentinel' }, { name: 'Vyse', role: 'Sentinel' },
 ];
 
+function fileToSponsorDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read image'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Invalid image'));
+      img.onload = () => {
+        const maxW = 360;
+        const maxH = 120;
+        const scale = Math.min(1, maxW / img.width, maxH / img.height);
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/webp', 0.85));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 export default function ControlAgentSelect() {
   const [state, update] = useAgentSelectState();
   const [fonts, setFonts] = useState([]);
@@ -183,7 +208,16 @@ export default function ControlAgentSelect() {
     return roleOk && searchOk;
   });
 
-  const previewHeight = Math.round(294 * previewScale);
+  const sponsors = state.sponsors || [];
+  const overlayHeight = sponsors.length > 0 ? 336 : 294;
+  const previewHeight = Math.round(overlayHeight * previewScale);
+
+  const addSponsors = async (files) => {
+    const list = Array.from(files || []);
+    if (!list.length) return;
+    const urls = (await Promise.all(list.map((f) => fileToSponsorDataUrl(f).catch(() => null)))).filter(Boolean);
+    if (urls.length) update((p) => ({ ...p, sponsors: [...(p.sponsors || []), ...urls] }));
+  };
 
   const renderTeamColumn = (side) => {
     const team = side === 'left' ? state.leftTeam : state.rightTeam;
@@ -325,7 +359,7 @@ export default function ControlAgentSelect() {
             className="cas-preview-frame"
             style={{ height: previewHeight }}
           >
-            <div className="cas-preview-inner" style={{ transform: `scale(${previewScale})` }}>
+            <div className="cas-preview-inner" style={{ height: overlayHeight, transform: `scale(${previewScale})` }}>
               <OverlayAgentSelect />
             </div>
           </div>
@@ -399,6 +433,52 @@ export default function ControlAgentSelect() {
               );
             })}
           </div>
+        </section>
+
+        <section className="cas-card">
+          <div className="cas-section-head">
+            <h2 className="cas-card-title">Sponsors</h2>
+            <div className="cas-toolbar">
+              <label className="cas-btn cas-btn-ghost cas-btn-xs">
+                Add Sponsor Images
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={(e) => {
+                    addSponsors(e.target.files);
+                    e.target.value = '';
+                  }}
+                  style={{ display: 'none' }}
+                />
+              </label>
+              {sponsors.length > 0 && (
+                <button type="button" className="cas-btn cas-btn-ghost cas-btn-xs" onClick={() => update({ sponsors: [] })}>
+                  Clear Sponsors
+                </button>
+              )}
+            </div>
+          </div>
+          {sponsors.length === 0 ? (
+            <div className="cas-sponsor-empty">No sponsor images yet. Upload one or more images to show them in the overlay sponsor bar.</div>
+          ) : (
+            <div className="cas-sponsor-list">
+              {sponsors.map((src, i) => (
+                <div key={`${i}-${src.slice(-16)}`} className="cas-sponsor-item">
+                  <img className="cas-sponsor-thumb" src={src} alt={`Sponsor ${i + 1}`} />
+                  <button
+                    type="button"
+                    className="cas-sponsor-remove"
+                    onClick={() => update((p) => ({ ...p, sponsors: (p.sponsors || []).filter((_, idx) => idx !== i) }))}
+                    title="Remove sponsor"
+                    aria-label={`Remove sponsor ${i + 1}`}
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="cas-card">

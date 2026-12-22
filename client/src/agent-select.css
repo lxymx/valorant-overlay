@@ -39,6 +39,30 @@ html:has(.as-overlay-route) #root,
   box-sizing: border-box;
 }
 
+.as-root[data-has-sponsors="true"] {
+  height: 336px;
+}
+
+.as-sponsor-bar {
+  width: calc(100% - 48px);
+  height: 36px;
+  margin: 0 24px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.as-sponsor-logo {
+  max-width: 150px;
+  max-height: 28px;
+  object-fit: contain;
+  flex-shrink: 0;
+  opacity: 0.92;
+}
+
 @keyframes asRootEnter {
   0% {
     transform: translateY(32px);

@@ -37,7 +37,7 @@ export default function OverlayAgentSelect() {
 
   if (dataState === 'hidden') return null;
 
-  const { leftTeam, rightTeam, mapName, timer, activeSlot, flashSlots, fontTeam, fontUI, seriesA, seriesB, playerNameColor } = state;
+  const { leftTeam, rightTeam, mapName, timer, activeSlot, flashSlots, fontTeam, fontUI, seriesA, seriesB, playerNameColor, sponsors = [] } = state;
   const progress = timer.total > 0 ? timer.remaining / timer.total : 0;
   const ts = timerState(timer.remaining);
 
@@ -80,7 +80,7 @@ export default function OverlayAgentSelect() {
   const rightSideColor = rightSide === 'ATK' ? '#ff4655' : '#2ee6c5';
 
   return (
-    <div className="as-root" data-state={dataState} data-animations={state.animation !== false ? 'on' : 'off'} key={`${dataState}-${state.revealNonce || 0}`} style={{ '--as-font-team': fontTeam || 'inherit', '--as-font-ui': fontUI || 'inherit', '--timer-progress': progress, '--as-team-a': leftSideColor, '--as-team-b': rightSideColor }}>
+    <div className="as-root" data-state={dataState} data-has-sponsors={sponsors.length > 0 ? 'true' : 'false'} data-animations={state.animation !== false ? 'on' : 'off'} key={`${dataState}-${state.revealNonce || 0}`} style={{ '--as-font-team': fontTeam || 'inherit', '--as-font-ui': fontUI || 'inherit', '--timer-progress': progress, '--as-team-a': leftSideColor, '--as-team-b': rightSideColor }}>
       <div className="as-header">
         <div className="as-header-left">
           {leftTeam.logo ? <img className="as-team-logo" src={leftTeam.logo} alt="" /> : <img className="as-team-logo as-team-logo-default" src="/default-team-logo.png" alt={leftTeam.shortTag || leftTeam.name} />}
@@ -119,6 +119,14 @@ export default function OverlayAgentSelect() {
         </div>
         {rightTeam.players.map((p, i) => renderSlot('right', i, p))}
       </div>
+
+      {sponsors.length > 0 && (
+        <div className="as-sponsor-bar">
+          {sponsors.map((src, i) => (
+            <img key={`${i}-${src.slice(-16)}`} className="as-sponsor-logo" src={src} alt={`Sponsor ${i + 1}`} />
+          ))}
+        </div>
+      )}
 
     </div>
   );

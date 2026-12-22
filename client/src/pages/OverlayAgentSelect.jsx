@@ -138,7 +138,7 @@ export default function OverlayAgentSelect() {
   const rightSideColor = rightSide === 'ATK' ? '#ff4655' : '#2ee6c5';
 
   return (
-    <div className="as-root" data-state={dataState} data-has-sponsors={visibleSponsors.length > 0 ? 'true' : 'false'} data-animations={state.animation !== false ? 'on' : 'off'} key={`${dataState}-${state.revealNonce || 0}`} style={{ '--as-font-team': fontTeam || 'inherit', '--as-font-ui': fontUI || 'inherit', '--timer-progress': progress, '--as-team-a': leftSideColor, '--as-team-b': rightSideColor }}>
+    <div className="as-root" data-state={dataState} data-intro={introPhase ? 'true' : 'false'} data-has-sponsors={visibleSponsors.length > 0 ? 'true' : 'false'} data-animations={state.animation !== false ? 'on' : 'off'} key={`${dataState}-${state.revealNonce || 0}`} style={{ '--as-font-team': fontTeam || 'inherit', '--as-font-ui': fontUI || 'inherit', '--timer-progress': progress, '--as-team-a': leftSideColor, '--as-team-b': rightSideColor }}>
       <div className="as-header">
         <div className="as-header-left">
           {leftTeam.logo ? <img className="as-team-logo" src={leftTeam.logo} alt="" /> : <img className="as-team-logo as-team-logo-default" src="/default-team-logo.png" alt={leftTeam.shortTag || leftTeam.name} />}

@@ -721,8 +721,39 @@ html:has(.as-overlay-route) #root,
   animation: asAgentRevealRight 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+@keyframes asPortraitIntroVisibility {
+  0% {
+    opacity: 0;
+    visibility: hidden;
+  }
+  100% {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+.as-root[data-intro="true"] .as-card.as-wing-left .as-card-portrait {
+  animation:
+    asAgentRevealLeft 650ms cubic-bezier(0.16, 1, 0.3, 1) both,
+    asPortraitIntroVisibility 1ms linear both;
+}
+
+.as-root[data-intro="true"] .as-card.as-wing-right .as-card-portrait {
+  animation:
+    asAgentRevealRight 650ms cubic-bezier(0.16, 1, 0.3, 1) both,
+    asPortraitIntroVisibility 1ms linear both;
+}
+
+.as-root[data-intro="true"] .as-card[data-slot="1"] .as-card-portrait { animation-delay: 0ms, 550ms; }
+.as-root[data-intro="true"] .as-card[data-slot="2"] .as-card-portrait { animation-delay: 0ms, 610ms; }
+.as-root[data-intro="true"] .as-card[data-slot="3"] .as-card-portrait { animation-delay: 0ms, 670ms; }
+.as-root[data-intro="true"] .as-card[data-slot="4"] .as-card-portrait { animation-delay: 0ms, 730ms; }
+.as-root[data-intro="true"] .as-card[data-slot="5"] .as-card-portrait { animation-delay: 0ms, 790ms; }
+
 .as-root[data-animations="off"] .as-card-portrait {
   animation: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
 }
 
 /* VCT intro reveal curtain (staggered center-out) */

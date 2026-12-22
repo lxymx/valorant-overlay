@@ -188,7 +188,7 @@ export default function ControlAgentSelect() {
         return;
       }
       update({ isVisible: false, dataState: 'closing' });
-      setTimeout(() => update((p) => (p.isVisible ? p : { ...p, dataState: 'hidden' })), 960);
+      setTimeout(() => update((p) => (p.isVisible ? p : { ...p, dataState: 'hidden' })), 500);
     } else {
       update({ isVisible: true, dataState: 'open' });
     }

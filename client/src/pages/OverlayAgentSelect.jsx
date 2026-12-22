@@ -105,19 +105,24 @@ export default function OverlayAgentSelect() {
 
   if (dataState === 'hidden') return null;
 
-  const { leftTeam, rightTeam, mapName, timer, activeSlot, flashSlots, fontTeam, fontUI, seriesA, seriesB, playerNameColor, sponsors = [], sponsorHoldSeconds = 5, sponsorAnimation = true, showSponsors = true } = state;
+  const { leftTeam, rightTeam, mapName, timer, activeSlot, flashSlots, fontTeam, fontUI, bestOf = 5, seriesA, seriesB, playerNameColor, sponsors = [], sponsorHoldSeconds = 5, sponsorAnimation = true, showSponsors = true } = state;
+  const seriesBestOf = [3, 5, 7].includes(Number(bestOf)) ? Number(bestOf) : 5;
+  const maxWins = Math.ceil(seriesBestOf / 2);
   const visibleSponsors = showSponsors !== false ? sponsors : [];
   const sponsorsAnimated = sponsorAnimation !== false && state.animation !== false;
   const progress = timer.total > 0 ? timer.remaining / timer.total : 0;
   const ts = timerState(timer.remaining);
 
-  const renderDiamonds = (count) => (
-    <div className="as-diamonds">
-      {[0, 1, 2].map((i) => (
-        <div key={i} className={`as-diamond ${i < count ? 'won' : ''}`} />
-      ))}
-    </div>
-  );
+  const renderDiamonds = (count) => {
+    const won = Math.max(0, Math.min(Number(count) || 0, maxWins));
+    return (
+      <div className="as-diamonds">
+        {Array.from({ length: maxWins }, (_, i) => (
+          <div key={i} className={`as-diamond ${i < won ? 'won' : ''}`} />
+        ))}
+      </div>
+    );
+  };
 
   const renderSlot = (side, i, p) => {
     const role = ROLE_MAP[String(p.agent || '').toUpperCase()] || 'Duelist';

@@ -151,6 +151,20 @@ export default function ControlAgentSelect() {
 
   const swapSides = () => update((p) => ({ ...p, leftTeam: p.rightTeam, rightTeam: p.leftTeam }));
 
+  const bestOf = [3, 5, 7].includes(Number(state.bestOf)) ? Number(state.bestOf) : 5;
+  const maxWins = Math.ceil(bestOf / 2);
+
+  const changeBestOf = (value) => {
+    const nextBestOf = Number(value);
+    const nextMaxWins = Math.ceil(nextBestOf / 2);
+    update((p) => ({
+      ...p,
+      bestOf: nextBestOf,
+      seriesA: Math.min(Number(p.seriesA) || 0, nextMaxWins),
+      seriesB: Math.min(Number(p.seriesB) || 0, nextMaxWins),
+    }));
+  };
+
   const currentTeam = pickerSide === 'left' ? state.leftTeam : state.rightTeam;
   const currentPlayer = currentTeam.players[pickerIndex] || { name: '', agent: '' };
   const currentAgentUpper = String(currentPlayer.agent || '').toUpperCase();
@@ -380,7 +394,22 @@ export default function ControlAgentSelect() {
         <section className="cas-card">
           <div className="cas-section-head">
             <h2 className="cas-card-title">Teams & Series</h2>
-            <button type="button" className="cas-btn cas-btn-ghost cas-btn-xs" onClick={swapSides}>Swap Sides</button>
+            <div className="cas-toolbar">
+              <label className="cas-inline-field">
+                Series Format
+                <select
+                  className="cas-select"
+                  value={bestOf}
+                  onChange={(e) => changeBestOf(e.target.value)}
+                  aria-label="Series format"
+                >
+                  <option value={3}>BO3 (2 wins)</option>
+                  <option value={5}>BO5 (3 wins)</option>
+                  <option value={7}>BO7 (4 wins)</option>
+                </select>
+              </label>
+              <button type="button" className="cas-btn cas-btn-ghost cas-btn-xs" onClick={swapSides}>Swap Sides</button>
+            </div>
           </div>
           <div className="cas-teams-grid">
             {['left', 'right'].map((side) => {
@@ -433,10 +462,13 @@ export default function ControlAgentSelect() {
                       <input
                         type="number"
                         min="0"
-                        max="2"
+                        max={maxWins}
                         className="cas-input"
-                        value={isTeamA ? state.seriesA : state.seriesB}
-                        onChange={(e) => update(isTeamA ? { seriesA: Number(e.target.value) } : { seriesB: Number(e.target.value) })}
+                        value={Math.min(Number(isTeamA ? state.seriesA : state.seriesB) || 0, maxWins)}
+                        onChange={(e) => {
+                          const score = Math.max(0, Math.min(maxWins, Math.floor(Number(e.target.value) || 0)));
+                          update(isTeamA ? { seriesA: score } : { seriesB: score });
+                        }}
                         style={{ width: 52 }}
                       />
                     </label>

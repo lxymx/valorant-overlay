@@ -45,6 +45,7 @@ export const DEFAULT_AS_STATE = {
   },
   phaseLabel: 'AGENT SELECT',
   mapName: 'SPLIT',
+  bestOf: 5,
   seriesA: 0,
   seriesB: 0,
   timer: { total: 30, remaining: 30, running: false },

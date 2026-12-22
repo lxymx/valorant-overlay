@@ -487,6 +487,22 @@ html:has(.as-overlay-route) #root,
   object-position: center;
 }
 
+.as-center-bottom-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 35%;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.55) 0%,
+    rgba(0, 0, 0, 0.25) 45%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
 .as-center-scrim {
   position: absolute;
   inset: 0;

@@ -134,9 +134,8 @@ export default function ControlAgentSelect() {
   const resetDraft = () => {
     update((p) => ({
       ...p,
-      revealNonce: (p.revealNonce || 0) + 1,
-      leftTeam: { ...p.leftTeam, players: p.leftTeam.players.map(() => ({ name: '', agent: '', locked: false, active: false })) },
-      rightTeam: { ...p.rightTeam, players: p.rightTeam.players.map(() => ({ name: '', agent: '', locked: false, active: false })) },
+      leftTeam: { ...p.leftTeam, players: p.leftTeam.players.map((pl) => ({ ...pl, agent: '', locked: false, active: false })) },
+      rightTeam: { ...p.rightTeam, players: p.rightTeam.players.map((pl) => ({ ...pl, agent: '', locked: false, active: false })) },
     }));
   };
 

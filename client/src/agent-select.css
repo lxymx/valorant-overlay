@@ -674,7 +674,7 @@ html:has(.as-overlay-route) #root,
 .as-card-curtain {
   position: absolute;
   inset: 0;
-  z-index: 4;
+  z-index: 2;
   pointer-events: none;
   opacity: 1;
   transform-origin: center bottom;
@@ -682,12 +682,24 @@ html:has(.as-overlay-route) #root,
 }
 
 .as-card[data-side="DEF"] .as-card-curtain {
-  background: linear-gradient(to bottom, #3ef0d0 0%, #1fd6b5 50%, #14b89a 100%);
+  background: linear-gradient(
+    to top,
+    #3ef0d0 0%,
+    #1fd6b5 42%,
+    rgba(20, 184, 154, 0.38) 78%,
+    rgba(20, 184, 154, 0) 100%
+  );
   opacity: 1;
 }
 
 .as-card[data-side="ATK"] .as-card-curtain {
-  background: linear-gradient(to bottom, #ff5c6a 0%, #ff4655 50%, #d93644 100%);
+  background: linear-gradient(
+    to top,
+    #ff5c6a 0%,
+    #ff4655 42%,
+    rgba(217, 54, 68, 0.38) 78%,
+    rgba(217, 54, 68, 0) 100%
+  );
   opacity: 1;
 }
 

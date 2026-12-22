@@ -165,6 +165,16 @@ export default function ControlAgentSelect() {
     }));
   };
 
+  const getScore = (side) => Math.max(0, Math.min(maxWins, Number(side === 'left' ? state.seriesA : state.seriesB) || 0));
+
+  const stepScore = (side, delta) => {
+    const key = side === 'left' ? 'seriesA' : 'seriesB';
+    update((p) => {
+      const current = Math.max(0, Math.min(maxWins, Number(p[key]) || 0));
+      return { ...p, [key]: Math.max(0, Math.min(maxWins, current + delta)) };
+    });
+  };
+
   const currentTeam = pickerSide === 'left' ? state.leftTeam : state.rightTeam;
   const currentPlayer = currentTeam.players[pickerIndex] || { name: '', agent: '' };
   const currentAgentUpper = String(currentPlayer.agent || '').toUpperCase();
@@ -225,6 +235,10 @@ export default function ControlAgentSelect() {
   const showSponsors = state.showSponsors !== false;
   const sponsorAnimation = state.sponsorAnimation !== false;
   const sponsorHoldSeconds = Math.max(1, Number(state.sponsorHoldSeconds) || 5);
+  const sponsorFadeInMs = Math.max(0, Number(state.sponsorFadeInMs ?? 150));
+  const sponsorFadeOutMs = Math.max(0, Number(state.sponsorFadeOutMs ?? 800));
+  const sponsorGapMs = Math.max(0, Number(state.sponsorGapMs ?? 150));
+  const cardTintValue = /^#[0-9a-fA-F]{6}$/.test(state.cardTint || '') ? state.cardTint : '#16222c';
   const overlayHeight = 294;
   const previewHeight = Math.round(overlayHeight * previewScale);
 
@@ -416,62 +430,93 @@ export default function ControlAgentSelect() {
               const team = side === 'left' ? state.leftTeam : state.rightTeam;
               const key = side === 'left' ? 'leftTeam' : 'rightTeam';
               const isTeamA = side === 'left';
+              const teamLabel = isTeamA ? 'Team A' : 'Team B';
+              const score = getScore(side);
+              const setTeam = (patch) => update((p) => ({ ...p, [key]: { ...p[key], ...patch } }));
               return (
-                <div key={side} className={`cas-team-col ${isTeamA ? 'team-a' : 'team-b'}`}>
-                  <div className="cas-settings-row" style={{ marginBottom: 8 }}>
-                    <input
-                      className="cas-input"
-                      value={team.name}
-                      onChange={(e) => update((p) => ({ ...p, [key]: { ...p[key], name: e.target.value } }))}
-                      placeholder={isTeamA ? 'Team A name' : 'Team B name'}
-                      style={{ flex: '1 1 160px' }}
-                    />
-                    <input
-                      className="cas-input"
-                      value={team.shortTag}
-                      onChange={(e) => update((p) => ({ ...p, [key]: { ...p[key], shortTag: e.target.value } }))}
-                      placeholder="Tag"
-                      style={{ width: 64 }}
-                    />
-                    <input
-                      type="color"
-                      value={team.color}
-                      onChange={(e) => update((p) => ({ ...p, [key]: { ...p[key], color: e.target.value } }))}
-                      title={`${isTeamA ? 'Team A' : 'Team B'} color`}
-                      style={{ width: 38, height: 32, padding: 2, borderRadius: 7, border: '1px solid rgba(255,255,255,0.12)', background: '#0f1923', cursor: 'pointer' }}
-                    />
-                    <label className="cas-check" title="Upload team logo">
-                      Logo
+                <div key={side} className={`cas-team-card ${isTeamA ? 'team-a' : 'team-b'}`}>
+                  <div className="cas-team-card-head">
+                    <span className="cas-team-badge">{isTeamA ? 'TEAM A' : 'TEAM B'}</span>
+                    <span className={`cas-side-chip ${String(team.side).toUpperCase() === 'ATK' ? 'atk' : 'def'}`}>{team.side}</span>
+                  </div>
+                  <div className="cas-team-top">
+                    <label className="cas-logo-slot" title={`Upload ${teamLabel} logo`}>
+                      {team.logo ? <img src={team.logo} alt={`${teamLabel} logo`} /> : <span className="cas-logo-placeholder">Logo</span>}
                       <input
                         type="file"
                         accept="image/*"
                         onChange={(e) => {
                           const f = e.target.files?.[0];
+                          e.target.value = '';
                           if (!f) return;
                           const r = new FileReader();
-                          r.onload = () => update((p) => ({ ...p, [key]: { ...p[key], logo: r.result } }));
+                          r.onload = () => setTeam({ logo: r.result });
                           r.readAsDataURL(f);
                         }}
-                        style={{ maxWidth: 150, fontSize: 11, color: '#9ba8b6' }}
                       />
+                      {team.logo ? (
+                        <button
+                          type="button"
+                          className="cas-logo-clear"
+                          onClick={(ev) => { ev.preventDefault(); ev.stopPropagation(); setTeam({ logo: null }); }}
+                          title="Remove logo"
+                          aria-label={`Remove ${teamLabel} logo`}
+                        >
+                          ×
+                        </button>
+                      ) : null}
                     </label>
-                  </div>
-                  <div className="cas-settings-row">
-                    <label className="cas-check">
-                      Series wins
+                    <div className="cas-team-fields">
                       <input
-                        type="number"
-                        min="0"
-                        max={maxWins}
-                        className="cas-input"
-                        value={Math.min(Number(isTeamA ? state.seriesA : state.seriesB) || 0, maxWins)}
-                        onChange={(e) => {
-                          const score = Math.max(0, Math.min(maxWins, Math.floor(Number(e.target.value) || 0)));
-                          update(isTeamA ? { seriesA: score } : { seriesB: score });
-                        }}
-                        style={{ width: 52 }}
+                        className="cas-input cas-team-name"
+                        value={team.name}
+                        onChange={(e) => setTeam({ name: e.target.value })}
+                        placeholder={`${teamLabel} name`}
+                        aria-label={`${teamLabel} name`}
                       />
+                      <input
+                        className="cas-input cas-team-tag"
+                        value={team.shortTag}
+                        onChange={(e) => setTeam({ shortTag: e.target.value })}
+                        placeholder="Tag"
+                        aria-label={`${teamLabel} short tag`}
+                      />
+                    </div>
+                  </div>
+                  <div className="cas-team-bottom">
+                    <label className="cas-color-swatch" title={`${teamLabel} side color`}>
+                      <input
+                        type="color"
+                        value={team.color}
+                        onChange={(e) => setTeam({ color: e.target.value })}
+                        aria-label={`${teamLabel} color`}
+                      />
+                      <span className="cas-color-hex">{team.color}</span>
                     </label>
+                    <div className="cas-score-row">
+                      <span className="cas-score-label">Score</span>
+                      <div className="cas-score-stepper">
+                        <button
+                          type="button"
+                          className="cas-score-btn"
+                          onClick={() => stepScore(side, -1)}
+                          disabled={score <= 0}
+                          aria-label={`Decrease ${teamLabel} score`}
+                        >
+                          −
+                        </button>
+                        <span className="cas-score-value">{score}</span>
+                        <button
+                          type="button"
+                          className="cas-score-btn"
+                          onClick={() => stepScore(side, 1)}
+                          disabled={score >= maxWins}
+                          aria-label={`Increase ${teamLabel} score`}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </div>
               );
@@ -515,6 +560,45 @@ export default function ControlAgentSelect() {
                 onChange={(e) => update({ sponsorHoldSeconds: Math.max(1, Math.floor(Number(e.target.value) || 1)) })}
                 style={{ width: 72 }}
                 aria-label="Sponsor hold duration in seconds"
+              />
+            </label>
+            <label className="cas-inline-field">
+              Fade-In (ms)
+              <input
+                className="cas-input"
+                type="number"
+                min="0"
+                step="10"
+                value={sponsorFadeInMs}
+                onChange={(e) => update({ sponsorFadeInMs: Math.max(0, Math.floor(Number(e.target.value) || 0)) })}
+                style={{ width: 72 }}
+                aria-label="Sponsor fade-in duration in milliseconds"
+              />
+            </label>
+            <label className="cas-inline-field">
+              Fade-Out (ms)
+              <input
+                className="cas-input"
+                type="number"
+                min="0"
+                step="10"
+                value={sponsorFadeOutMs}
+                onChange={(e) => update({ sponsorFadeOutMs: Math.max(0, Math.floor(Number(e.target.value) || 0)) })}
+                style={{ width: 72 }}
+                aria-label="Sponsor fade-out duration in milliseconds"
+              />
+            </label>
+            <label className="cas-inline-field">
+              Gap (ms)
+              <input
+                className="cas-input"
+                type="number"
+                min="0"
+                step="10"
+                value={sponsorGapMs}
+                onChange={(e) => update({ sponsorGapMs: Math.max(0, Math.floor(Number(e.target.value) || 0)) })}
+                style={{ width: 72 }}
+                aria-label="Gap between sponsors in milliseconds"
               />
             </label>
             <button
@@ -783,6 +867,46 @@ export default function ControlAgentSelect() {
                   onClick={() => update({ playerNameColor: '#e8d59b' })}
                 >
                   Reset
+                </button>
+              </div>
+              <div className="cas-settings-row">
+                <span className="cas-settings-label">Card Background Tint</span>
+                <input
+                  type="color"
+                  value={cardTintValue}
+                  onChange={(e) => update({ cardTint: e.target.value })}
+                  aria-label="Card background tint picker"
+                  style={{ width: 34, height: 28, padding: 0, border: '1px solid rgba(255,255,255,0.18)', borderRadius: 6, background: 'transparent', cursor: 'pointer' }}
+                />
+                <input
+                  className="cas-input"
+                  value={state.cardTint || ''}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    update({ cardTint: /^#[0-9a-fA-F]{6}$/.test(value) ? value : '' });
+                  }}
+                  placeholder="Side default"
+                  aria-label="Card background tint hex color"
+                  style={{ width: 108, fontFamily: 'monospace' }}
+                />
+                <button
+                  type="button"
+                  className="cas-btn cas-btn-ghost cas-btn-xs"
+                  onClick={() => update({ cardTint: '' })}
+                >
+                  Reset to Side Default
+                </button>
+              </div>
+              <div className="cas-settings-row">
+                <span className="cas-settings-label">Intro / Outro Animations</span>
+                <button
+                  type="button"
+                  className={`cas-anim-pill ${state.animation !== false ? 'on' : 'off'}`}
+                  onClick={() => update({ animation: state.animation === false })}
+                  title="Turn card intro, curtain and outro animations on or off"
+                >
+                  <span className="cas-dot" />
+                  Animations {state.animation !== false ? 'ON' : 'OFF'}
                 </button>
               </div>
               <div className="cas-settings-row">

@@ -23,3 +23,5 @@ Thumbs.db
 
 # Local reference screenshots
 Screenshot *.png
+
+server/agent-select-state.json

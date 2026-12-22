@@ -5,9 +5,10 @@ const path = require('path');
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '25mb' }));
 
 const DATA_FILE = path.join(__dirname, 'settings.json');
+const AS_STATE_FILE = path.join(__dirname, 'agent-select-state.json');
 
 const DEFAULT_SETTINGS = {
   overlays: {
@@ -39,6 +40,30 @@ function saveSettings(s) {
 
 let settings = loadSettings();
 
+// ---- agent select shared state (source of truth for OBS Browser Source) ----
+function loadAsState() {
+  try {
+    if (fs.existsSync(AS_STATE_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(AS_STATE_FILE, 'utf8'));
+      if (parsed && typeof parsed === 'object') return parsed;
+    }
+  } catch (e) {
+    // ignore
+  }
+  return {};
+}
+
+let asState = loadAsState();
+const asClients = new Set();
+
+function saveAsState(s) {
+  try {
+    fs.writeFileSync(AS_STATE_FILE, JSON.stringify(s));
+  } catch (e) {
+    // ignore
+  }
+}
+
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 
 app.get('/api/settings', (req, res) => res.json(settings));
@@ -55,6 +80,39 @@ app.put('/api/settings/:overlay', (req, res) => {
   settings.overlays[overlay] = { ...settings.overlays[overlay], ...req.body };
   saveSettings(settings);
   res.json(settings.overlays[overlay]);
+});
+
+app.get('/api/agent-select-state', (req, res) => {
+  if (String(req.headers.accept || '').includes('text/event-stream')) {
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache, no-transform',
+      Connection: 'keep-alive',
+      'X-Accel-Buffering': 'no',
+    });
+    res.write(`data: ${JSON.stringify({ ...asState, _from: 'server' })}\n\n`);
+    asClients.add(res);
+    const ping = setInterval(() => {
+      try { res.write(': ping\n\n'); } catch (e) { /* ignore */ }
+    }, 25000);
+    req.on('close', () => {
+      clearInterval(ping);
+      asClients.delete(res);
+    });
+    return;
+  }
+  res.json(asState);
+});
+
+app.post('/api/agent-select-state', (req, res) => {
+  const from = req.get('x-client-id') || 'unknown';
+  asState = { ...asState, ...(req.body || {}) };
+  saveAsState(asState);
+  const payload = `data: ${JSON.stringify({ ...asState, _from: from })}\n\n`;
+  asClients.forEach((client) => {
+    try { client.write(payload); } catch (e) { /* ignore */ }
+  });
+  res.json({ ok: true });
 });
 
 const PORT = process.env.PORT && Number(process.env.PORT) > 0 ? Number(process.env.PORT) : 4000;

@@ -338,7 +338,7 @@ html:has(.as-overlay-route) #root,
   height: 100%;
   object-fit: cover;
   object-position: 50% 0%;
-  transform: scale(3.05) translateY(-8%);
+  transform: scale(2.05) translateY(0%);
   transform-origin: 50% 0%;
   transition: filter 250ms ease, opacity 250ms ease;
 }
@@ -685,40 +685,15 @@ html:has(.as-overlay-route) #root,
   animation: asSwapWipeRight 550ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@keyframes asAgentRevealLeft {
-  0% {
-    opacity: 0;
-    transform: scale(3.45) translate(-15%, -8%);
-  }
-  30% {
+@keyframes asPortraitSettle {
+  from {
+    transform: scale(2.22) translateY(0%);
     opacity: 1;
   }
-  100% {
-    opacity: 1;
-    transform: scale(3.05) translate(0%, -8%);
-  }
-}
-
-@keyframes asAgentRevealRight {
-  0% {
-    opacity: 0;
-    transform: scale(3.45) translate(15%, -8%);
-  }
-  30% {
+  to {
+    transform: scale(2.05) translateY(0%);
     opacity: 1;
   }
-  100% {
-    opacity: 1;
-    transform: scale(3.05) translate(0%, -8%);
-  }
-}
-
-.as-card.as-wing-left .as-card-portrait {
-  animation: asAgentRevealLeft 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.as-card.as-wing-right .as-card-portrait {
-  animation: asAgentRevealRight 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes asPortraitIntroVisibility {
@@ -732,28 +707,29 @@ html:has(.as-overlay-route) #root,
   }
 }
 
-.as-root[data-intro="true"] .as-card.as-wing-left .as-card-portrait {
-  animation:
-    asAgentRevealLeft 650ms cubic-bezier(0.16, 1, 0.3, 1) both,
-    asPortraitIntroVisibility 1ms linear both;
+.as-card.as-wing-left .as-card-portrait,
+.as-card.as-wing-right .as-card-portrait {
+  animation: asPortraitSettle 1200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.as-root[data-intro="true"] .as-card.as-wing-left .as-card-portrait,
 .as-root[data-intro="true"] .as-card.as-wing-right .as-card-portrait {
   animation:
-    asAgentRevealRight 650ms cubic-bezier(0.16, 1, 0.3, 1) both,
+    asPortraitSettle 1200ms cubic-bezier(0.22, 1, 0.36, 1) both,
     asPortraitIntroVisibility 1ms linear both;
 }
 
-.as-root[data-intro="true"] .as-card[data-slot="1"] .as-card-portrait { animation-delay: 0ms, 550ms; }
-.as-root[data-intro="true"] .as-card[data-slot="2"] .as-card-portrait { animation-delay: 0ms, 610ms; }
-.as-root[data-intro="true"] .as-card[data-slot="3"] .as-card-portrait { animation-delay: 0ms, 670ms; }
-.as-root[data-intro="true"] .as-card[data-slot="4"] .as-card-portrait { animation-delay: 0ms, 730ms; }
-.as-root[data-intro="true"] .as-card[data-slot="5"] .as-card-portrait { animation-delay: 0ms, 790ms; }
+.as-root[data-intro="true"] .as-card[data-slot="1"] .as-card-portrait { animation-delay: 550ms, 550ms; }
+.as-root[data-intro="true"] .as-card[data-slot="2"] .as-card-portrait { animation-delay: 610ms, 610ms; }
+.as-root[data-intro="true"] .as-card[data-slot="3"] .as-card-portrait { animation-delay: 670ms, 670ms; }
+.as-root[data-intro="true"] .as-card[data-slot="4"] .as-card-portrait { animation-delay: 730ms, 730ms; }
+.as-root[data-intro="true"] .as-card[data-slot="5"] .as-card-portrait { animation-delay: 790ms, 790ms; }
 
 .as-root[data-animations="off"] .as-card-portrait {
   animation: none !important;
   opacity: 1 !important;
   visibility: visible !important;
+  transform: scale(2.05) translateY(0%) !important;
 }
 
 /* VCT intro reveal curtain (staggered center-out) */

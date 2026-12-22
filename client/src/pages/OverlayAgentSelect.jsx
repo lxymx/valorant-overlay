@@ -83,7 +83,7 @@ export default function OverlayAgentSelect() {
     <div className="as-root" data-state={dataState} data-animations={state.animation !== false ? 'on' : 'off'} key={`${dataState}-${state.revealNonce || 0}`} style={{ '--as-font-team': fontTeam || 'inherit', '--as-font-ui': fontUI || 'inherit', '--timer-progress': progress, '--as-team-a': leftSideColor, '--as-team-b': rightSideColor }}>
       <div className="as-header">
         <div className="as-header-left">
-          {leftTeam.logo ? <img className="as-team-logo" src={leftTeam.logo} alt="" /> : <span className="as-team-name">{leftTeam.shortTag}</span>}
+          {leftTeam.logo ? <img className="as-team-logo" src={leftTeam.logo} alt="" /> : <img className="as-team-logo as-team-logo-default" src="/default-team-logo.png" alt={leftTeam.shortTag || leftTeam.name} />}
           {renderDiamonds(seriesA)}
         </div>
         <div className="as-header-center">
@@ -101,7 +101,7 @@ export default function OverlayAgentSelect() {
         </div>
         <div className="as-header-right">
           {renderDiamonds(seriesB)}
-          {rightTeam.logo ? <img className="as-team-logo" src={rightTeam.logo} alt="" /> : <span className="as-team-name">{rightTeam.shortTag}</span>}
+          {rightTeam.logo ? <img className="as-team-logo" src={rightTeam.logo} alt="" /> : <img className="as-team-logo as-team-logo-default" src="/default-team-logo.png" alt={rightTeam.shortTag || rightTeam.name} />}
         </div>
       </div>
 

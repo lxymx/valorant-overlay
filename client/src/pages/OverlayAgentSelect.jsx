@@ -7,7 +7,7 @@ const ROLE_MAP = {
   SOVA: 'Initiator', BREACH: 'Initiator', SKYE: 'Initiator', 'KAY/O': 'Initiator', FADE: 'Initiator', GEKKO: 'Initiator',
   OMEN: 'Controller', BRIMSTONE: 'Controller', VIPER: 'Controller', ASTRA: 'Controller', HARBOR: 'Controller', CLOVE: 'Controller',
   KILLJOY: 'Sentinel', CYPHER: 'Sentinel', SAGE: 'Sentinel', CHAMBER: 'Sentinel', DEADLOCK: 'Sentinel', VYSE: 'Sentinel',
-  TEJO: 'Initiator', WAYLAY: 'Duelist',
+  TEJO: 'Initiator', WAYLAY: 'Duelist', HUSH: 'Duelist',
 };
 
 function timerState(remaining) { if (remaining <= 5) return 'urgent'; if (remaining <= 15) return 'warning'; return 'normal'; }

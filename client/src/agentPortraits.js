@@ -26,9 +26,16 @@ export const AGENT_PORTRAITS = {
   VYSE: 'NoxPortrait',
   TEJO: 'CashewPortrait',
   WAYLAY: 'TerraPortrait',
+  HUSH: 'PaprikaPortrait',
 };
 
 export function portraitSrc(agent) {
   const name = AGENT_PORTRAITS[String(agent || '').toUpperCase()];
   return name ? `/agent-portraits/${name}.webp` : null;
+}
+
+export function agentIconSrc(agent) {
+  const name = AGENT_PORTRAITS[String(agent || '').toUpperCase()];
+  if (!name) return null;
+  return `/agents/${name.replace(/Portrait$/, 'Icon')}.webp`;
 }

@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAgentSelectState } from '../hooks/useAgentSelectState';
-import { portraitSrc } from '../agentPortraits';
+import { agentIconSrc } from '../agentPortraits';
 import OverlayAgentSelect from './OverlayAgentSelect';
 import '../control-agent-select.css';
 
 const ROLES = ['Duelist', 'Initiator', 'Controller', 'Sentinel'];
 const AGENT_LIST = [
-  { name: 'Jett', role: 'Duelist' }, { name: 'Reyna', role: 'Duelist' }, { name: 'Raze', role: 'Duelist' }, { name: 'Phoenix', role: 'Duelist' }, { name: 'Yoru', role: 'Duelist' }, { name: 'Neon', role: 'Duelist' }, { name: 'Iso', role: 'Duelist' }, { name: 'Waylay', role: 'Duelist' },
+  { name: 'Jett', role: 'Duelist' }, { name: 'Reyna', role: 'Duelist' }, { name: 'Raze', role: 'Duelist' }, { name: 'Phoenix', role: 'Duelist' }, { name: 'Yoru', role: 'Duelist' }, { name: 'Neon', role: 'Duelist' }, { name: 'Iso', role: 'Duelist' }, { name: 'Waylay', role: 'Duelist' }, { name: 'Hush', role: 'Duelist' },
   { name: 'Sova', role: 'Initiator' }, { name: 'Breach', role: 'Initiator' }, { name: 'Skye', role: 'Initiator' }, { name: 'KAY/O', role: 'Initiator' }, { name: 'Fade', role: 'Initiator' }, { name: 'Gekko', role: 'Initiator' }, { name: 'Tejo', role: 'Initiator' },
   { name: 'Omen', role: 'Controller' }, { name: 'Brimstone', role: 'Controller' }, { name: 'Viper', role: 'Controller' }, { name: 'Astra', role: 'Controller' }, { name: 'Harbor', role: 'Controller' }, { name: 'Clove', role: 'Controller' },
   { name: 'Killjoy', role: 'Sentinel' }, { name: 'Cypher', role: 'Sentinel' }, { name: 'Sage', role: 'Sentinel' }, { name: 'Chamber', role: 'Sentinel' }, { name: 'Deadlock', role: 'Sentinel' }, { name: 'Vyse', role: 'Sentinel' },
@@ -271,7 +271,7 @@ export default function ControlAgentSelect() {
     const roleOk = roleFilter === 'All' || a.role === roleFilter;
     const searchOk = !search.trim() || a.name.toLowerCase().includes(search.trim().toLowerCase());
     return roleOk && searchOk;
-  });
+  }).sort((a, b) => a.name.localeCompare(b.name));
 
   const sponsors = state.sponsors || [];
   const showSponsors = state.showSponsors !== false;
@@ -820,7 +820,7 @@ export default function ControlAgentSelect() {
               const upper = a.name.toUpperCase();
               const taken = state.preventDuplicate && usedAgents.has(upper);
               const selected = currentAgentUpper === upper;
-              const src = portraitSrc(a.name);
+              const src = agentIconSrc(a.name);
               return (
                 <button
                   key={a.name}

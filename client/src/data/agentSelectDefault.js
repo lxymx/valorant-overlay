@@ -24,5 +24,5 @@ export const DEFAULT_AGENT_SELECT = {
   mapName: 'SPLIT',
 };
 
-export const AGENTS = ['RAZE', 'FADE', 'OMEN', 'VIPER', 'SAGE', 'WAYLAY', 'JETT', 'REYNA', 'SOVA', 'KILLJOY', 'BREACH', 'CYPHER', 'SKYE', 'ASTRA', 'HARBOR', 'GEKKO', 'DEADLOCK', 'ISO', 'CLOVE', 'TEJO', 'VYSE'];
+export const AGENTS = ['RAZE', 'FADE', 'OMEN', 'VIPER', 'SAGE', 'WAYLAY', 'JETT', 'REYNA', 'SOVA', 'KILLJOY', 'BREACH', 'CYPHER', 'SKYE', 'ASTRA', 'HARBOR', 'GEKKO', 'DEADLOCK', 'ISO', 'CLOVE', 'TEJO', 'VYSE', 'HUSH'];
 export const SIDES = ['DEF', 'ATK'];

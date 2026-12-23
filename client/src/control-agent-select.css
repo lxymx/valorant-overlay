@@ -422,9 +422,9 @@
 
 .cas-agent-portrait {
   width: 100%;
-  aspect-ratio: 1 / 1.08;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
-  object-position: center 15%;
+  object-position: center;
   border-radius: 6px;
   background: #172330;
   display: block;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAgentSelectState } from '../hooks/useAgentSelectState';
 import { portraitSrc } from '../agentPortraits';
 
@@ -61,21 +61,35 @@ function SponsorRotator({ sponsors, holdSeconds, fadeInMs, fadeOutMs, gapMs, ani
   );
 }
 
-function PlayerSlot({ side, index, player, teamSide, intro, active, flash, playerNameColor, cardTint }) {
-  const [introMount] = useState(intro);
-  const isLeft = side === 'left';
-  const slot = isLeft ? 5 - index : index + 1;
-  const slotDelay = (slot - 1) * 60;
+function PlayerSlot({ side, index, player, teamSide, intro, active, flash, playerNameColor, cardTint, showStats }) {
+  const [justLocked, setJustLocked] = useState(false);
+  const prevLockedRef = useRef(player.locked === true || player.locked === 'true');
   const locked = player.locked === true || player.locked === 'true';
+  useEffect(() => {
+    const wasLocked = prevLockedRef.current;
+    prevLockedRef.current = locked;
+    if (!wasLocked && locked) {
+      setJustLocked(true);
+      const t = setTimeout(() => setJustLocked(false), 1600);
+      return () => clearTimeout(t);
+    }
+  }, [locked]);
+  const isLeft = side === 'left';
+  const cascadeIndex = isLeft ? 4 - index : index;
+  const slotDelay = 320 + cascadeIndex * 50;
+  const slot = isLeft ? 5 - index : index + 1;
+  const statsW = showStats ? 210 : 0;
+  const cardW = showStats ? 123 : 160.91;
+  const step = cardW + 6;
+  const offset = cascadeIndex === 0 ? statsW + 12 + step : step;
   const role = ROLE_MAP[String(player.agent || '').toUpperCase()] || 'Duelist';
   const portrait = portraitSrc(player.agent);
-  const darkBase = teamSide === 'ATK' ? '#020101' : '#0a0f14';
-  const style = { '--slot-delay': `${slotDelay}ms` };
-  if (cardTint) style.background = `linear-gradient(to bottom, ${cardTint} 0%, ${darkBase} 100%)`;
+  const style = { '--slot-delay': `${slotDelay}ms`, 'animationDelay': `${slotDelay}ms`, '--slot': slot, '--cascade-index': cascadeIndex, '--intro-offset': `${offset}px`, zIndex: 15 - cascadeIndex };
+  if (cardTint) style.backgroundColor = cardTint;
 
   return (
     <div
-      className={`as-card as-slot ${isLeft ? 'as-slot-left as-wing-left' : 'as-slot-right as-wing-right'} ${introMount ? 'as-card-intro' : ''} ${active ? 'as-slot-active' : ''} ${locked ? 'as-slot-locked' : ''} ${flash ? 'as-slot-lockflash' : ''}`}
+      className={`as-card as-slot ${isLeft ? 'as-slot-left as-wing-left' : 'as-slot-right as-wing-right'} ${intro ? 'as-card-intro' : ''} ${active ? 'as-slot-active' : ''} ${locked ? 'as-slot-locked' : ''} ${flash ? 'as-slot-lockflash' : ''} ${justLocked ? 'as-just-locked' : ''}`}
       data-slot={slot}
       data-side={teamSide}
       data-locked={locked ? 'true' : 'false'}
@@ -90,14 +104,14 @@ function PlayerSlot({ side, index, player, teamSide, intro, active, flash, playe
         />
       )}
       <div className="as-card-scrim" />
-      {!introMount && <div className="as-card-wipe as-color-wipe as-wipe-swap" />}
-      <div className="as-lock-flash" />
+      {!locked && <div className="as-white-pulse" key={`white-pulse-${side}-${index}`} />}
+      <div className={`as-lock-flash ${justLocked ? 'as-lock-flash-play' : ''}`} />
       {player.agent && <img className="as-role-icon" src={`/roles/${role}.webp`} alt={role} />}
       <div className="as-card-text">
         <div className="as-player-name" style={{ color: playerNameColor || '#e8d59b' }}>{player.name}</div>
         <div className="as-agent-name">{player.agent}</div>
       </div>
-      <div className="as-card-curtain" />
+      {intro && <div className="as-card-curtain" />}
     </div>
   );
 }
@@ -107,25 +121,46 @@ export default function OverlayAgentSelect() {
   const dataState = state.dataState === 'closing' ? 'closing' : (state.isVisible ? 'open' : 'hidden');
   const isOpen = dataState === 'open';
   const rootKey = `${dataState}-${state.revealNonce || 0}`;
-  const [introPhase, setIntroPhase] = useState(isOpen);
-  const [prevKey, setPrevKey] = useState(rootKey);
-
-  if (rootKey !== prevKey) {
-    setPrevKey(rootKey);
-    setIntroPhase(dataState === 'open');
-  }
+  const animationsOn = dataState === 'open' && state.animation !== false;
+  const hasPlayedIntroRef = useRef(false);
+  const prevDataStateRef = useRef(dataState);
+  const prevNonceRef = useRef(state.revealNonce || 0);
+  const [phase, setPhase] = useState(() => (animationsOn ? 'intro' : 'live'));
 
   useEffect(() => {
-    if (dataState !== 'open') return undefined;
-    const timer = setTimeout(() => setIntroPhase(false), 1450);
+    const prev = prevDataStateRef.current;
+    prevDataStateRef.current = dataState;
+    const nonce = state.revealNonce || 0;
+    const nonceChanged = nonce !== prevNonceRef.current;
+    prevNonceRef.current = nonce;
+
+    if (dataState === 'hidden') {
+      hasPlayedIntroRef.current = false;
+      setPhase('live');
+      return;
+    }
+
+    const reopened = dataState === 'open' && prev !== 'open';
+    if (dataState === 'open' && state.animation !== false && (reopened || nonceChanged)) {
+      hasPlayedIntroRef.current = false;
+      setPhase('intro');
+    }
+  }, [dataState, state.revealNonce, state.animation]);
+
+  useEffect(() => {
+    if (phase !== 'intro') return undefined;
+    const timer = setTimeout(() => {
+      hasPlayedIntroRef.current = true;
+      setPhase('live');
+    }, 2000);
     return () => clearTimeout(timer);
-  }, [rootKey, dataState]);
+  }, [phase, rootKey]);
 
   if (dataState === 'hidden') return null;
 
   const {
     leftTeam, rightTeam, mapName, timer, activeSlot, flashSlots, fontTeam, fontUI,
-    bestOf = 5, seriesA, seriesB, playerNameColor, cardTint, sponsors = [],
+    bestOf = 5, seriesA, seriesB, playerNameColor, cardTint, showStats = false, sponsors = [],
     sponsorHoldSeconds = 5, sponsorFadeInMs = 150, sponsorFadeOutMs = 800, sponsorGapMs = 150,
     sponsorAnimation = true, showSponsors = true,
   } = state;
@@ -155,17 +190,39 @@ export default function OverlayAgentSelect() {
     const agentKey = String(p.agent || 'empty').toLowerCase();
     return (
       <PlayerSlot
-        key={`${side}-${i}-${agentKey}`}
+        key={`${side}-slot-${i}`}
         side={side}
         index={i}
         player={p}
         teamSide={teamSide}
-        intro={introPhase}
+        intro={phase === 'intro'}
         active={active}
         flash={flash}
         playerNameColor={playerNameColor}
         cardTint={cardTint}
+        showStats={showStats}
       />
+    );
+  };
+
+  const renderStats = (sideKey) => {
+    const team = sideKey === 'left' ? leftTeam : rightTeam;
+    const st = team.stats || {};
+    const sideTag = String(team.side || (sideKey === 'left' ? 'DEF' : 'ATK')).toUpperCase();
+    const rows = [
+      { label: 'MAP WIN%', value: st.mapWin },
+      { label: `${sideTag} WIN%`, value: st.sideWin },
+      { label: 'COMP PICK%', value: st.compPick },
+    ];
+    return (
+      <div className={`as-stats-col ${sideKey === 'left' ? 'as-stats-left' : 'as-stats-right'}`} aria-hidden={!showStats}>
+        {rows.map((r) => (
+          <div className="as-stat" key={r.label}>
+            <span className="as-stat-label">{r.label}</span>
+            <span className="as-stat-value">{Math.max(0, Math.min(100, Number(r.value) || 0)).toFixed(1)}</span>
+          </div>
+        ))}
+      </div>
     );
   };
 
@@ -178,7 +235,10 @@ export default function OverlayAgentSelect() {
     <div
       className="as-root"
       data-state={dataState}
+      data-stats={showStats ? 'on' : 'off'}
       data-animations={state.animation !== false ? 'on' : 'off'}
+      data-intro={phase === 'intro' ? 'playing' : 'done'}
+      data-intro-complete={phase === 'live' ? 'true' : 'false'}
       key={rootKey}
       style={{
         '--as-font-team': fontTeam || 'inherit',
@@ -219,7 +279,10 @@ export default function OverlayAgentSelect() {
       </div>
 
       <div className="as-cards-row">
-        {leftTeam.players.map((p, i) => renderSlot('left', i, p))}
+        <div className="as-cards-group as-cards-left">
+          {leftTeam.players.map((p, i) => renderSlot('left', i, p))}
+        </div>
+        {renderStats('left')}
         <div className="as-center-hub">
           <img className="as-center-map-img" src={`/maps/tall/${mapName.charAt(0)}${mapName.slice(1).toLowerCase()}.webp`} alt={mapName} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
           <div className="as-center-bottom-fade" />
@@ -240,7 +303,10 @@ export default function OverlayAgentSelect() {
             )}
           </div>
         </div>
-        {rightTeam.players.map((p, i) => renderSlot('right', i, p))}
+        {renderStats('right')}
+        <div className="as-cards-group as-cards-right">
+          {rightTeam.players.map((p, i) => renderSlot('right', i, p))}
+        </div>
       </div>
     </div>
   );

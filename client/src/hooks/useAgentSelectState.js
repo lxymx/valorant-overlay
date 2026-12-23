@@ -14,6 +14,7 @@ export const DEFAULT_AS_STATE = {
   fontUI: 'dinnextw1g',
   playerNameColor: '#e8d59b',
   cardTint: '',
+  showStats: false,
   sponsors: [],
   sponsorHoldSeconds: 5,
   sponsorFadeInMs: 150,
@@ -27,12 +28,13 @@ export const DEFAULT_AS_STATE = {
     side: 'DEF',
     color: '#2ee6c5',
     logo: null,
+    stats: { mapWin: 50, sideWin: 50, compPick: 40 },
     players: [
-      { name: 'ZEXY', agent: 'RAZE', locked: false, active: false },
-      { name: 'XUNA', agent: 'FADE', locked: false, active: false },
-      { name: 'C1NDER', agent: 'OMEN', locked: false, active: false },
-      { name: 'FOXY9', agent: 'VIPER', locked: false, active: false },
-      { name: 'DONZMLP', agent: 'SAGE', locked: false, active: false },
+      { name: 'IZU', agent: '', locked: false, active: false },
+      { name: 'STAX', agent: '', locked: false, active: false },
+      { name: 'BUZZ', agent: '', locked: false, active: false },
+      { name: 'CRASHIES', agent: '', locked: false, active: false },
+      { name: 'TENZ', agent: '', locked: false, active: false },
     ],
   },
   rightTeam: {
@@ -41,12 +43,13 @@ export const DEFAULT_AS_STATE = {
     side: 'ATK',
     color: '#ff4655',
     logo: null,
+    stats: { mapWin: 50, sideWin: 50, compPick: 40 },
     players: [
-      { name: 'INVY', agent: 'FADE', locked: false, active: false },
-      { name: 'SOMETHING', agent: 'WAYLAY', locked: false, active: false },
-      { name: 'D4V41', agent: 'VIPER', locked: false, active: false },
-      { name: 'FORSAKEN', agent: 'OMEN', locked: false, active: false },
-      { name: 'JINGGG', agent: 'RAZE', locked: false, active: false },
+      { name: 'F0RSAKEN', agent: '', locked: false, active: false },
+      { name: 'SOMETHING', agent: '', locked: false, active: false },
+      { name: 'D4V41', agent: '', locked: false, active: false },
+      { name: 'INVY', agent: '', locked: false, active: false },
+      { name: 'PRIMMIE', agent: '', locked: false, active: false },
     ],
   },
   phaseLabel: 'AGENT SELECT',
@@ -65,6 +68,16 @@ export const DEFAULT_AS_STATE = {
 
 function normalize(parsed) {
   const next = { ...DEFAULT_AS_STATE, ...parsed };
+  next.leftTeam = { ...DEFAULT_AS_STATE.leftTeam, ...(next.leftTeam || {}) };
+  next.rightTeam = { ...DEFAULT_AS_STATE.rightTeam, ...(next.rightTeam || {}) };
+  next.leftTeam.stats = { ...DEFAULT_AS_STATE.leftTeam.stats, ...(next.leftTeam.stats || {}) };
+  next.rightTeam.stats = { ...DEFAULT_AS_STATE.rightTeam.stats, ...(next.rightTeam.stats || {}) };
+  // Side colors are derived from the active side; keep them in sync.
+  // Sides and colors are locked: left = DEF/teal, right = ATK/red.
+  next.leftTeam.side = 'DEF';
+  next.rightTeam.side = 'ATK';
+  next.leftTeam.color = '#2ee6c5';
+  next.rightTeam.color = '#ff4655';
   if (next.isVisible && next.dataState === 'closed') next.dataState = 'open';
   if (!next.isVisible && next.dataState === 'open') next.dataState = 'hidden';
   return next;

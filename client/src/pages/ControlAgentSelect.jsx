@@ -90,7 +90,12 @@ export default function ControlAgentSelect() {
     update((p) => {
       const key = side === 'left' ? 'leftTeam' : 'rightTeam';
       const team = { ...p[key] };
-      const players = team.players.map((pl, i) => (i === index ? { ...pl, [field]: value } : pl));
+      const players = team.players.map((pl, i) => {
+        if (i !== index) return pl;
+        const next = { ...pl, [field]: value };
+        if (field === 'agent' && !value) next.locked = false;
+        return next;
+      });
       return { ...p, [key]: { ...team, players } };
     });
   };
@@ -111,14 +116,26 @@ export default function ControlAgentSelect() {
   };
 
   const lockSlot = (side, index, locked) => {
-    setPlayerField(side, index, 'locked', locked);
+    update((p) => {
+      const key = side === 'left' ? 'leftTeam' : 'rightTeam';
+      const team = p[key];
+      const player = team?.players?.[index];
+      if (locked && !player?.agent) return p;
+      return {
+        ...p,
+        [key]: {
+          ...team,
+          players: team.players.map((pl, i) => (i === index ? { ...pl, locked } : pl)),
+        },
+      };
+    });
   };
 
   const lockAll = (locked) => {
     update((p) => ({
       ...p,
-      leftTeam: { ...p.leftTeam, players: p.leftTeam.players.map((pl) => ({ ...pl, locked })) },
-      rightTeam: { ...p.rightTeam, players: p.rightTeam.players.map((pl) => ({ ...pl, locked })) },
+      leftTeam: { ...p.leftTeam, players: p.leftTeam.players.map((pl) => ({ ...pl, locked: locked ? !!pl.agent : false })) },
+      rightTeam: { ...p.rightTeam, players: p.rightTeam.players.map((pl) => ({ ...pl, locked: locked ? !!pl.agent : false })) },
     }));
   };
 
@@ -149,7 +166,27 @@ export default function ControlAgentSelect() {
     setConfirmReset(false);
   };
 
-  const swapSides = () => update((p) => ({ ...p, leftTeam: p.rightTeam, rightTeam: p.leftTeam }));
+  const swapSides = () => update((p) => ({
+    ...p,
+    seriesA: p.seriesB,
+    seriesB: p.seriesA,
+    leftTeam: {
+      ...p.leftTeam,
+      name: p.rightTeam.name,
+      shortTag: p.rightTeam.shortTag,
+      logo: p.rightTeam.logo,
+      stats: p.rightTeam.stats,
+      players: p.rightTeam.players,
+    },
+    rightTeam: {
+      ...p.rightTeam,
+      name: p.leftTeam.name,
+      shortTag: p.leftTeam.shortTag,
+      logo: p.leftTeam.logo,
+      stats: p.leftTeam.stats,
+      players: p.leftTeam.players,
+    },
+  }));
 
   const bestOf = [3, 5, 7].includes(Number(state.bestOf)) ? Number(state.bestOf) : 5;
   const maxWins = Math.ceil(bestOf / 2);
@@ -213,7 +250,12 @@ export default function ControlAgentSelect() {
       update({ isVisible: false, dataState: 'closing' });
       setTimeout(() => update((p) => (p.isVisible ? p : { ...p, dataState: 'hidden' })), 500);
     } else {
-      update({ isVisible: true, dataState: 'open' });
+      update((p) => ({
+        ...p,
+        isVisible: true,
+        dataState: 'open',
+        revealNonce: (p.revealNonce || 0) + 1,
+      }));
     }
   };
 
@@ -238,8 +280,9 @@ export default function ControlAgentSelect() {
   const sponsorFadeInMs = Math.max(0, Number(state.sponsorFadeInMs ?? 150));
   const sponsorFadeOutMs = Math.max(0, Number(state.sponsorFadeOutMs ?? 800));
   const sponsorGapMs = Math.max(0, Number(state.sponsorGapMs ?? 150));
-  const cardTintValue = /^#[0-9a-fA-F]{6}$/.test(state.cardTint || '') ? state.cardTint : '#16222c';
-  const overlayHeight = 294;
+  const cardTintValue = /^#[0-9a-fA-F]{6}$/.test(state.cardTint || '') ? state.cardTint : '#141618';
+  const showStats = state.showStats === true;
+  const overlayHeight = 340;
   const previewHeight = Math.round(overlayHeight * previewScale);
 
   const addSponsors = async (files) => {
@@ -301,7 +344,8 @@ export default function ControlAgentSelect() {
               <button
                 type="button"
                 className={`cas-lock-btn ${p.locked ? 'locked' : ''}`}
-                onClick={(e) => { e.stopPropagation(); lockSlot(side, i, !p.locked); }}
+                disabled={!p.agent}
+                onClick={(e) => { e.stopPropagation(); if (p.agent) lockSlot(side, i, !p.locked); }}
                 title={p.locked ? 'Unlock player' : 'Lock player'}
               >
                 {p.locked ? 'Locked' : 'Lock'}
@@ -367,7 +411,7 @@ export default function ControlAgentSelect() {
           <button
             type="button"
             className="cas-btn cas-btn-ghost"
-            onClick={() => update((p) => ({ ...p, timer: { ...p.timer, remaining: p.timer.total, running: false }, revealNonce: (p.revealNonce || 0) + 1 }))}
+            onClick={() => update((p) => ({ ...p, timer: { ...p.timer, remaining: p.timer.total, running: false } }))}
           >
             Reset
           </button>
@@ -382,6 +426,15 @@ export default function ControlAgentSelect() {
           >
             <span className="cas-dot" />
             Animation {state.isVisible ? 'ON' : 'OFF'}
+          </button>
+          <button
+            type="button"
+            className={`cas-anim-pill ${showStats ? 'on' : 'off'}`}
+            onClick={() => update({ showStats: !showStats })}
+            title="Show or hide the stats panel on the overlay"
+          >
+            <span className="cas-dot" />
+            {showStats ? 'Hide Stats' : 'Show Stats'}
           </button>
           <button type="button" className="cas-btn cas-btn-ghost" onClick={copyObsLink}>
             {copied ? 'Copied!' : 'Copy OBS Link'}
@@ -484,15 +537,6 @@ export default function ControlAgentSelect() {
                     </div>
                   </div>
                   <div className="cas-team-bottom">
-                    <label className="cas-color-swatch" title={`${teamLabel} side color`}>
-                      <input
-                        type="color"
-                        value={team.color}
-                        onChange={(e) => setTeam({ color: e.target.value })}
-                        aria-label={`${teamLabel} color`}
-                      />
-                      <span className="cas-color-hex">{team.color}</span>
-                    </label>
                     <div className="cas-score-row">
                       <span className="cas-score-label">Score</span>
                       <div className="cas-score-stepper">
@@ -517,6 +561,50 @@ export default function ControlAgentSelect() {
                         </button>
                       </div>
                     </div>
+                  </div>
+                  <div className="cas-stats-row">
+                    <label className="cas-stat-field">
+                      MAP WIN%
+                      <input
+                        className="cas-input"
+                        type="number"
+                        min="0"
+                        max="100"
+                        value={Number((team.stats || {}).mapWin ?? 50)}
+                        onChange={(e) => setTeam({
+                          stats: { ...(team.stats || {}), mapWin: Math.max(0, Math.min(100, Math.floor(Number(e.target.value) || 0))) },
+                        })}
+                        aria-label={`${teamLabel} map win percent`}
+                      />
+                    </label>
+                    <label className="cas-stat-field">
+                      {String(team.side).toUpperCase() === 'ATK' ? 'ATK' : 'DEF'} WIN%
+                      <input
+                        className="cas-input"
+                        type="number"
+                        min="0"
+                        max="100"
+                        value={Number((team.stats || {}).sideWin ?? 50)}
+                        onChange={(e) => setTeam({
+                          stats: { ...(team.stats || {}), sideWin: Math.max(0, Math.min(100, Math.floor(Number(e.target.value) || 0))) },
+                        })}
+                        aria-label={`${teamLabel} side win percent`}
+                      />
+                    </label>
+                    <label className="cas-stat-field">
+                      COMP PICK%
+                      <input
+                        className="cas-input"
+                        type="number"
+                        min="0"
+                        max="100"
+                        value={Number((team.stats || {}).compPick ?? 40)}
+                        onChange={(e) => setTeam({
+                          stats: { ...(team.stats || {}), compPick: Math.max(0, Math.min(100, Math.floor(Number(e.target.value) || 0))) },
+                        })}
+                        aria-label={`${teamLabel} comp pick percent`}
+                      />
+                    </label>
                   </div>
                 </div>
               );

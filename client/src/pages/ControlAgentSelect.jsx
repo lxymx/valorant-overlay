@@ -79,12 +79,29 @@ export default function ControlAgentSelect() {
     const id = setInterval(() => {
       update((prev) => {
         const rem = Math.max(0, prev.timer.remaining - 1);
-        const running = rem > 0 ? prev.timer.running : false;
-        return { ...prev, timer: { ...prev.timer, remaining: rem, running } };
+        if (rem > 0) return { ...prev, timer: { ...prev.timer, remaining: rem } };
+        // Timer ends: lock every player that already has an agent.
+        const lockFilled = (team) => ({
+          ...team,
+          players: team.players.map((pl) => (pl.agent && !pl.locked ? { ...pl, locked: true } : pl)),
+        });
+        return {
+          ...prev,
+          timer: { ...prev.timer, remaining: 0, running: false },
+          leftTeam: lockFilled(prev.leftTeam),
+          rightTeam: lockFilled(prev.rightTeam),
+        };
       });
     }, 1000);
     return () => clearInterval(id);
   }, [state.timer.running, update]);
+
+  // All players locked: end the timer.
+  const allLocked = [...state.leftTeam.players, ...state.rightTeam.players].every((pl) => pl.locked === true || pl.locked === 'true');
+  useEffect(() => {
+    if (!allLocked) return;
+    update((p) => (p.timer.running ? { ...p, timer: { ...p.timer, running: false } } : p));
+  }, [allLocked, update]);
 
   const setPlayerField = (side, index, field, value) => {
     update((p) => {
@@ -134,8 +151,8 @@ export default function ControlAgentSelect() {
   const lockAll = (locked) => {
     update((p) => ({
       ...p,
-      leftTeam: { ...p.leftTeam, players: p.leftTeam.players.map((pl) => ({ ...pl, locked: locked ? !!pl.agent : false })) },
-      rightTeam: { ...p.rightTeam, players: p.rightTeam.players.map((pl) => ({ ...pl, locked: locked ? !!pl.agent : false })) },
+      leftTeam: { ...p.leftTeam, players: p.leftTeam.players.map((pl) => ({ ...pl, locked })) },
+      rightTeam: { ...p.rightTeam, players: p.rightTeam.players.map((pl) => ({ ...pl, locked })) },
     }));
   };
 
@@ -404,7 +421,14 @@ export default function ControlAgentSelect() {
           <button
             type="button"
             className="cas-btn cas-btn-primary"
-            onClick={() => update((p) => ({ ...p, timer: { ...p.timer, running: !p.timer.running } }))}
+            onClick={() => update((p) => ({
+              ...p,
+              timer: {
+                ...p.timer,
+                remaining: p.timer.remaining > 0 ? p.timer.remaining : p.timer.total,
+                running: !p.timer.running,
+              },
+            }))}
           >
             {state.timer.running ? 'Pause' : 'Start'}
           </button>

@@ -641,19 +641,6 @@ html:has(.as-overlay-route) #root,
   transform-origin: center center;
 }
 
-.as-timer-track::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 160.91px;
-  height: 100%;
-  background: #ffffff;
-  opacity: 1;
-  z-index: 2;
-  pointer-events: none;
-}
 .as-timer-fill {
   display: block;
   width: 100%;
@@ -664,7 +651,7 @@ html:has(.as-overlay-route) #root,
   background: linear-gradient(
     to right,
     var(--as-team-a, #2ee6c5) 0%,
-    #ffffff 50%,
+    transparent 50%,
     var(--as-team-b, #ff4655) 100%
   );
   transition: transform 1000ms linear;

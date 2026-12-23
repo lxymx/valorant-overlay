@@ -98,6 +98,7 @@ function PlayerSlot({ side, index, player, teamSide, intro, active, flash, playe
       {portrait && (
         <img
           className="as-card-portrait"
+          data-agent={String(player.agent || '').toUpperCase()}
           src={portrait}
           alt={player.agent}
           onError={(e) => { e.currentTarget.style.display = 'none'; }}

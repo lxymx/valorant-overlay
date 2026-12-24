@@ -139,7 +139,7 @@ html:has(.as-overlay-route) #root,
 }
 
 .as-root[data-animations="on"][data-state="open"] {
-  animation: asRootEnter 600ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: asRootEnter 450ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .as-root[data-animations="off"][data-state="open"] {
@@ -714,11 +714,11 @@ html:has(.as-overlay-route) #root,
 
 .as-card.as-card-intro .as-card-portrait {
   opacity: 0;
-  animation: asPortraitRevealLeft 2600ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--slot-delay, 0ms) + 280ms) 1 forwards;
+  animation: asPortraitRevealLeft 1950ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--slot-delay, 0ms) + 210ms) 1 forwards;
 }
 
 .as-card.as-wing-right.as-card-intro .as-card-portrait {
-  animation: asPortraitRevealRight 2600ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--slot-delay, 0ms) + 280ms) 1 forwards;
+  animation: asPortraitRevealRight 1950ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--slot-delay, 0ms) + 210ms) 1 forwards;
 }
 
 @keyframes asPortraitRevealLeft {
@@ -759,12 +759,12 @@ html:has(.as-overlay-route) #root,
 
 .as-root[data-animations="on"][data-state="open"] .as-card.as-card-intro.as-wing-left .as-card-curtain {
   display: block;
-  animation: asCurtainWipeLeft 200ms cubic-bezier(0.77, 0, 0.175, 1) var(--slot-delay, 0ms) 1 both;
+  animation: asCurtainWipeLeft 150ms cubic-bezier(0.77, 0, 0.175, 1) var(--slot-delay, 0ms) 1 both;
 }
 
 .as-root[data-animations="on"][data-state="open"] .as-card.as-card-intro.as-wing-right .as-card-curtain {
   display: block;
-  animation: asCurtainWipeRight 200ms cubic-bezier(0.77, 0, 0.175, 1) var(--slot-delay, 0ms) 1 both;
+  animation: asCurtainWipeRight 150ms cubic-bezier(0.77, 0, 0.175, 1) var(--slot-delay, 0ms) 1 both;
 }
 
 @keyframes asCurtainWipeLeft {
@@ -777,12 +777,12 @@ html:has(.as-overlay-route) #root,
 
 .as-root[data-animations="on"][data-state="open"] .as-card.as-card-intro.as-wing-left {
   opacity: 0;
-  animation: asCardInLeft 160ms cubic-bezier(0.16, 1, 0.3, 1) var(--slot-delay, 0ms) forwards, asIntroBorderFlashLeft 200ms ease-out var(--slot-delay, 0ms) forwards;
+  animation: asCardInLeft 120ms cubic-bezier(0.16, 1, 0.3, 1) var(--slot-delay, 0ms) forwards, asIntroBorderFlashLeft 150ms ease-out var(--slot-delay, 0ms) forwards;
 }
 
 .as-root[data-animations="on"][data-state="open"] .as-card.as-card-intro.as-wing-right {
   opacity: 0;
-  animation: asCardInRight 160ms cubic-bezier(0.16, 1, 0.3, 1) var(--slot-delay, 0ms) forwards, asIntroBorderFlashRight 200ms ease-out var(--slot-delay, 0ms) forwards;
+  animation: asCardInRight 120ms cubic-bezier(0.16, 1, 0.3, 1) var(--slot-delay, 0ms) forwards, asIntroBorderFlashRight 150ms ease-out var(--slot-delay, 0ms) forwards;
 }
 
 @keyframes asCardInLeft {

@@ -76,7 +76,7 @@ function PlayerSlot({ side, index, player, teamSide, intro, active, flash, playe
   }, [locked]);
   const isLeft = side === 'left';
   const cascadeIndex = isLeft ? 4 - index : index;
-  const slotDelay = 640 + cascadeIndex * 100;
+  const slotDelay = 480 + cascadeIndex * 75;
   const slot = isLeft ? 5 - index : index + 1;
   const statsW = showStats ? 210 : 0;
   const cardW = showStats ? 123 : 160.91;
@@ -153,7 +153,7 @@ export default function OverlayAgentSelect() {
     const timer = setTimeout(() => {
       hasPlayedIntroRef.current = true;
       setPhase('live');
-    }, 4000);
+    }, 3000);
     return () => clearTimeout(timer);
   }, [phase, rootKey]);
 

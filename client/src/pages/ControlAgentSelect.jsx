@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useAgentSelectState } from '../hooks/useAgentSelectState';
 import { agentIconSrc } from '../agentPortraits';
-import OverlayAgentSelect from './OverlayAgentSelect';
 import '../control-agent-select.css';
 
 const ROLES = ['Duelist', 'Initiator', 'Controller', 'Sentinel'];
@@ -50,8 +49,6 @@ export default function ControlAgentSelect() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [nameColorDraft, setNameColorDraft] = useState(state.playerNameColor || '#e8d59b');
-  const [previewScale, setPreviewScale] = useState(0.4);
-  const previewRef = useRef(null);
 
   useEffect(() => {
     setNameColorDraft(state.playerNameColor || '#e8d59b');
@@ -60,17 +57,6 @@ export default function ControlAgentSelect() {
   useEffect(() => {
     fetch('/fonts/manifest.json').then((r) => r.json()).then(setFonts).catch(() => setFonts([]));
     fetch('/maps/manifest.json').then((r) => r.json()).then(setMaps).catch(() => setMaps([]));
-  }, []);
-
-  useEffect(() => {
-    const el = previewRef.current;
-    if (!el) return undefined;
-    const ro = new ResizeObserver((entries) => {
-      const w = entries[0]?.contentRect?.width || 0;
-      if (w > 0) setPreviewScale(w / 1920);
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
   }, []);
 
   // timer countdown
@@ -299,8 +285,6 @@ export default function ControlAgentSelect() {
   const sponsorGapMs = Math.max(0, Number(state.sponsorGapMs ?? 150));
   const cardTintValue = /^#[0-9a-fA-F]{6}$/.test(state.cardTint || '') ? state.cardTint : '#141618';
   const showStats = state.showStats === true;
-  const overlayHeight = 340;
-  const previewHeight = Math.round(overlayHeight * previewScale);
 
   const addSponsors = async (files) => {
     const list = Array.from(files || []);
@@ -467,21 +451,6 @@ export default function ControlAgentSelect() {
       </header>
 
       <div className="cas-content">
-        <section className="cas-card cas-preview-card">
-          <div className="cas-section-head" style={{ marginBottom: 8 }}>
-            <h2 className="cas-card-title">Live Preview</h2>
-          </div>
-          <div
-            ref={previewRef}
-            className="cas-preview-frame"
-            style={{ height: previewHeight }}
-          >
-            <div className="cas-preview-inner" style={{ height: overlayHeight, transform: `scale(${previewScale})` }}>
-              <OverlayAgentSelect />
-            </div>
-          </div>
-        </section>
-
         <section className="cas-card">
           <div className="cas-section-head">
             <h2 className="cas-card-title">Teams & Series</h2>

@@ -9,6 +9,8 @@ import OverlayAgentSelect from './pages/OverlayAgentSelect';
 import BreakdownPanel from './pages/BreakdownPanel';
 import OverlayTeamBreakdown from './pages/OverlayTeamBreakdown';
 import OverlayMapBreakdown from './pages/OverlayMapBreakdown';
+import OverlayMapPick from './pages/OverlayMapPick';
+import ControlMapPick from './pages/ControlMapPick';
 
 function Shell({ children }) {
   return (
@@ -17,8 +19,6 @@ function Shell({ children }) {
         <h1>VAL Overlay Studio</h1>
         <NavLink to="/workspace" className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>Overlays</NavLink>
         <NavLink to="/teams" className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>Teams</NavLink>
-        <NavLink to="/test" className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>Test</NavLink>
-        <NavLink to="/control/breakdown" className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>Breakdown Panel</NavLink>
       </aside>
       <main className="main">{children}</main>
     </div>
@@ -34,6 +34,8 @@ export default function App() {
           <Route path="/control/agent-select" element={<ControlAgentSelect />} />
           <Route path="/overlay/team-breakdown" element={<div className="bd-route"><OverlayTeamBreakdown /></div>} />
           <Route path="/overlay/map-breakdown" element={<div className="bd-route"><OverlayMapBreakdown /></div>} />
+          <Route path="/overlay/map-pick" element={<div className="bd-route"><OverlayMapPick /></div>} />
+          <Route path="/control/map-pick" element={<ControlMapPick />} />
           <Route path="/control/breakdown" element={<BreakdownPanel />} />
           <Route path="/workspace" element={<Shell><Workspace /></Shell>} />
           <Route path="/teams" element={<Shell><Teams /></Shell>} />

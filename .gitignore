@@ -27,3 +27,4 @@ Screenshot *.png
 server/agent-select-state.json
 
 server/breakdown-state.json
+server/map-pick-state.json

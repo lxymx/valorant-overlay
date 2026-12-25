@@ -219,14 +219,14 @@ html:has(.bd-route) body {
 .bd-accent-bar {
   position: relative;
   width: 100%;
-  height: 10px;
+  height: 13px;
   margin: 0;
   padding: 0;
   background: #000000;
   opacity: 1;
   z-index: 30;
   overflow: hidden;
-  flex: 0 0 10px;
+  flex: 0 0 13px;
 }
 
 .bd-accent-bar::after {
@@ -235,24 +235,23 @@ html:has(.bd-route) body {
   inset: 0;
   background-color: var(--accent-color, #ff4655);
   opacity: 1;
-  -webkit-mask-image: url('/assets/breakdown/accentTexture.webp');
-  mask-image: url('/assets/breakdown/accentTexture.webp');
+  -webkit-mask-image: url('/assets/accentTexture.webp');
+  mask-image: url('/assets/accentTexture.webp');
   mask-mode: luminance;
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
+  -webkit-mask-size: 100% auto;
+  mask-size: 100% auto;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-position: center;
   mask-position: center;
 }
 
-.bd-root[data-texture="custom"] .bd-accent-bar::after,
-.bd-root[data-texture="custom"] .bd-team-thin-divider::after {
+.bd-root[data-texture="custom"] .bd-accent-bar::after {
   -webkit-mask-image: none;
   mask-image: none;
   background-color: var(--accent-color, #ff4655);
   background-image: var(--accent-texture);
-  background-size: 100% 100%;
+  background-size: 100% auto;
   background-position: center;
   background-repeat: no-repeat;
 }
@@ -260,7 +259,7 @@ html:has(.bd-route) body {
 .bd-team-thin-divider {
   width: 100%;
   height: 3px;
-  background: #000000;
+  background: var(--accent-color, #ff4655);
   opacity: 1;
   position: relative;
   z-index: 20;
@@ -269,20 +268,7 @@ html:has(.bd-route) body {
 }
 
 .bd-team-thin-divider::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-color: var(--accent-color, #ff4655);
-  opacity: 1;
-  -webkit-mask-image: url('/assets/breakdown/accentTexture.webp');
-  mask-image: url('/assets/breakdown/accentTexture.webp');
-  mask-mode: luminance;
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
+  display: none;
 }
 
 .bd-team-mvprow {
@@ -355,7 +341,7 @@ html:has(.bd-route) body {
 
 .bd-team-mvp-portrait img {
   position: absolute;
-  top: -14%;
+  top: -20%;
   left: 50%;
   right: auto;
   margin: 0;
@@ -415,6 +401,7 @@ html:has(.bd-route) body {
 .bd-team-mvp-stats {
   position: absolute;
   top: 50%;
+  z-index: 20;
   transform: translateY(-50%);
   z-index: 20;
   display: flex;

@@ -10,6 +10,7 @@ app.use(express.json({ limit: '25mb' }));
 const DATA_FILE = path.join(__dirname, 'settings.json');
 const AS_STATE_FILE = path.join(__dirname, 'agent-select-state.json');
 const BD_STATE_FILE = path.join(__dirname, 'breakdown-state.json');
+const MP_STATE_FILE = path.join(__dirname, 'map-pick-state.json');
 
 const DEFAULT_SETTINGS = {
   overlays: {
@@ -168,6 +169,63 @@ app.post('/api/breakdown-state', (req, res) => {
   saveBdState(bdState);
   const payload = `data: ${JSON.stringify({ ...bdState, _from: from })}\n\n`;
   bdClients.forEach((client) => {
+    try { client.write(payload); } catch (e) { /* ignore */ }
+  });
+  res.json({ ok: true });
+});
+
+// ---- map pick shared state (map pick overlay) ----
+function loadMpState() {
+  try {
+    if (fs.existsSync(MP_STATE_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(MP_STATE_FILE, 'utf8'));
+      if (parsed && typeof parsed === 'object') return parsed;
+    }
+  } catch (e) {
+    // ignore
+  }
+  return {};
+}
+
+let mpState = loadMpState();
+const mpClients = new Set();
+
+function saveMpState(s) {
+  try {
+    fs.writeFileSync(MP_STATE_FILE, JSON.stringify(s));
+  } catch (e) {
+    // ignore
+  }
+}
+
+app.get('/api/map-pick-state', (req, res) => {
+  if (String(req.headers.accept || '').includes('text/event-stream')) {
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache, no-transform',
+      Connection: 'keep-alive',
+      'X-Accel-Buffering': 'no',
+    });
+    res.write(`data: ${JSON.stringify({ ...mpState, _from: 'server' })}\n\n`);
+    mpClients.add(res);
+    const ping = setInterval(() => {
+      try { res.write(': ping\n\n'); } catch (e) { /* ignore */ }
+    }, 25000);
+    req.on('close', () => {
+      clearInterval(ping);
+      mpClients.delete(res);
+    });
+    return;
+  }
+  res.json(mpState);
+});
+
+app.post('/api/map-pick-state', (req, res) => {
+  const from = req.get('x-client-id') || 'unknown';
+  mpState = { ...mpState, ...(req.body || {}) };
+  saveMpState(mpState);
+  const payload = `data: ${JSON.stringify({ ...mpState, _from: from })}\n\n`;
+  mpClients.forEach((client) => {
     try { client.write(payload); } catch (e) { /* ignore */ }
   });
   res.json({ ok: true });

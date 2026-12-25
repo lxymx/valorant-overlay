@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useBreakdownState } from '../hooks/useBreakdownState';
 import { useAgentSelectState } from '../hooks/useAgentSelectState';
 import { syncedAgent } from '../agentSelectSync';
@@ -10,8 +10,6 @@ import {
 import {
   RoundConditionIcon, FirstKillsIcon, ThriftiesIcon, PostPlantsIcon, ClutchesIcon,
 } from '../components/BreakdownCommon';
-import OverlayTeamBreakdown from './OverlayTeamBreakdown';
-import OverlayMapBreakdown from './OverlayMapBreakdown';
 import './breakdown-panel.css';
 
 function fileToDataUrl(file, maxW, maxH) {
@@ -35,34 +33,6 @@ function fileToDataUrl(file, maxW, maxH) {
     };
     reader.readAsDataURL(file);
   });
-}
-
-function PreviewFrame({ title, children }) {
-  const frameRef = useRef(null);
-  const [scale, setScale] = useState(0.2);
-  useEffect(() => {
-    const el = frameRef.current;
-    if (!el) return undefined;
-    const ro = new ResizeObserver((entries) => {
-      const w = entries[0]?.contentRect?.width || 0;
-      if (w > 0) setScale(w / 1920);
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return (
-    <div className="bp-preview">
-      <div className="bp-preview-head">
-        <span>{title}</span>
-        <span className="bp-preview-dims">1920 × 1080</span>
-      </div>
-      <div className="bp-preview-frame" ref={frameRef}>
-        <div className="bp-preview-inner" style={{ width: 1920, height: 1080, transform: `scale(${scale})` }}>
-          {children}
-        </div>
-      </div>
-    </div>
-  );
 }
 
 function LogoField({ label, value, onChange, maxW = 256, maxH = 256 }) {
@@ -178,7 +148,6 @@ function Segmented({ options, value, onChange, ariaLabel }) {
 const TABS = [
   { id: 'visual', label: 'Overlay Editor' },
   { id: 'stats', label: 'Stats Editor' },
-  { id: 'obs', label: 'OBS Links' },
 ];
 
 export default function BreakdownPanel() {
@@ -474,6 +443,18 @@ export default function BreakdownPanel() {
           <h1 className="bp-title">Breakdown Panel</h1>
         </div>
         <div className="bp-topbar-right">
+          {obsLinks.map((l) => (
+            <button
+              key={l.key}
+              type="button"
+              className={`bp-btn bp-btn-ghost bp-btn-sm bp-obslink ${copied === l.key ? 'is-copied' : ''}`}
+              onClick={() => copyUrl(l.key, l.path)}
+              title={`Copy ${l.label} OBS browser source link`}
+            >
+              <span className="bp-obslink-name">{l.label}</span>
+              <span className="bp-obslink-action" aria-hidden="true">{copied === l.key ? 'Copied!' : 'Copy Link'}</span>
+            </button>
+          ))}
           <span className="bp-live-pill"><span className="bp-live-dot" /> Live sync</span>
           <button
             type="button"
@@ -486,21 +467,6 @@ export default function BreakdownPanel() {
       </header>
 
       <div className="bp-content">
-        <section className="bp-preview-dock">
-          <div className="bp-preview-dock-head">
-            <h2>Live Previews</h2>
-            <span className="bp-muted">Both overlays update live while you edit.</span>
-          </div>
-          <div className="bp-preview-grid">
-            <PreviewFrame title="Team Breakdown Overlay">
-              <OverlayTeamBreakdown previewState={state} />
-            </PreviewFrame>
-            <PreviewFrame title="Map Breakdown Overlay">
-              <OverlayMapBreakdown previewState={state} />
-            </PreviewFrame>
-          </div>
-        </section>
-
         <nav className="bp-tabs" role="tablist" aria-label="Breakdown panel tabs">
           {TABS.map((t) => (
             <button
@@ -517,88 +483,166 @@ export default function BreakdownPanel() {
         </nav>
 
         {tab === 'visual' && (
-          <section className="bp-card bp-tab-panel" role="tabpanel">
-            <div className="bp-card-head">
-              <h2>Overlay Editor</h2>
-              <span className="bp-muted">Visuals and branding shared by both overlays.</span>
-            </div>
+          <section className="bp-editor-grid" role="tabpanel" aria-label="Overlay Editor">
+            <section className="bp-card bp-editor-teams">
+              <div className="bp-card-head">
+                <h2>Teams</h2>
+                <button type="button" className="bp-btn bp-btn-sm" onClick={swapTeams}>⇄ Swap Teams</button>
+              </div>
+              <div className="bp-two-col">
+                {renderTeamSettings('left')}
+                {renderTeamSettings('right')}
+              </div>
+            </section>
 
-            <div className="bp-shared-grid">
-              <div className="bp-field">
-                <span className="bp-field-label">Accent color</span>
-                <div className="bp-row bp-wrap">
-                  <input
-                    type="color"
-                    className="bp-color"
-                    value={/^#[0-9a-fA-F]{6}$/.test(state.accent || '') ? state.accent : '#d93644'}
-                    onChange={(e) => applyAccent(e.target.value)}
-                    aria-label="Accent color picker"
-                  />
-                  <input
-                    className="bp-input bp-hex-input"
-                    value={state.accent}
-                    onChange={(e) => {
-                      const v = e.target.value;
-                      if (/^#[0-9a-fA-F]{6}$/.test(v)) applyAccent(v);
-                    }}
-                    placeholder="#d93644"
-                    aria-label="Accent hex color"
-                  />
-                  {ACCENT_PRESETS.map((preset) => (
+            <section className="bp-card">
+              <div className="bp-card-head">
+                <h2>Colors &amp; Background</h2>
+                <span className="bp-muted">Accent, stat icons, timeline line and OBS background.</span>
+              </div>
+              <div className="bp-colors-grid">
+                <div className="bp-field">
+                  <span className="bp-field-label">Accent Color</span>
+                  <div className="bp-row bp-wrap">
+                    <input
+                      type="color"
+                      className="bp-color"
+                      value={/^#[0-9a-fA-F]{6}$/.test(state.accent || '') ? state.accent : '#d93644'}
+                      onChange={(e) => applyAccent(e.target.value)}
+                      aria-label="Accent color picker"
+                    />
+                    <input
+                      className="bp-input bp-hex-input"
+                      value={state.accent}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        if (/^#[0-9a-fA-F]{6}$/.test(v)) applyAccent(v);
+                      }}
+                      placeholder="#d93644"
+                      aria-label="Accent hex color"
+                    />
+                    {ACCENT_PRESETS.map((preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        className={`bp-preset ${state.accent.toLowerCase() === preset.accent.toLowerCase() ? 'active' : ''}`}
+                        onClick={() => update({ accent: preset.accent, accent2: preset.accent2 })}
+                      >
+                        <span className="bp-preset-swatch" style={{ background: `linear-gradient(135deg, ${preset.accent}, ${preset.accent2})` }} />
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="bp-field">
+                  <span className="bp-field-label">Stat Icon Color</span>
+                  <div className="bp-row bp-wrap">
+                    <input
+                      type="color"
+                      className="bp-color"
+                      value={/^#[0-9a-fA-F]{6}$/.test(state.statIconColor || '') ? state.statIconColor : '#fffbd3'}
+                      onChange={(e) => update({ statIconColor: e.target.value })}
+                      aria-label="Stat icon color picker"
+                    />
+                    <input
+                      className="bp-input bp-hex-input"
+                      value={state.statIconColor || '#fffbd3'}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        if (/^#[0-9a-fA-F]{6}$/.test(v)) update({ statIconColor: v });
+                      }}
+                      placeholder="#fffbd3"
+                      aria-label="Stat icon hex color"
+                    />
                     <button
-                      key={preset.id}
                       type="button"
-                      className={`bp-preset ${state.accent.toLowerCase() === preset.accent.toLowerCase() ? 'active' : ''}`}
-                      onClick={() => update({ accent: preset.accent, accent2: preset.accent2 })}
+                      className="bp-btn bp-btn-ghost bp-btn-sm"
+                      onClick={() => update({ statIconColor: '#fffbd3' })}
                     >
-                      <span className="bp-preset-swatch" style={{ background: `linear-gradient(135deg, ${preset.accent}, ${preset.accent2})` }} />
-                      {preset.label}
+                      Reset
                     </button>
-                  ))}
+                  </div>
+                  <span className="bp-hint">Recolors the four center stat icons on the Map Breakdown overlay.</span>
+                </div>
+
+                <div className="bp-field">
+                  <span className="bp-field-label">Timeline Divider Line Color</span>
+                  <div className="bp-row bp-wrap">
+                    <input
+                      type="color"
+                      className="bp-color"
+                      value={/^#[0-9a-fA-F]{6}$/.test(state.timelineLineColor || '') ? state.timelineLineColor : '#ffffff'}
+                      onChange={(e) => update({ timelineLineColor: e.target.value })}
+                      aria-label="Timeline divider line color picker"
+                    />
+                    <input
+                      className="bp-input bp-hex-input"
+                      value={state.timelineLineColor || '#ffffff'}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        if (/^#[0-9a-fA-F]{6}$/.test(v)) update({ timelineLineColor: v });
+                      }}
+                      placeholder="#ffffff"
+                      aria-label="Timeline divider line hex color"
+                    />
+                    <button
+                      type="button"
+                      className="bp-btn bp-btn-ghost bp-btn-sm"
+                      onClick={() => update({ timelineLineColor: '#ffffff' })}
+                    >
+                      Reset
+                    </button>
+                  </div>
+                  <span className="bp-hint">Sets the horizontal line under the round numbers on the Map Breakdown overlay.</span>
+                </div>
+
+                <div className="bp-field">
+                  <span className="bp-field-label">Background</span>
+                  <Segmented
+                    ariaLabel="Show or hide background"
+                    value={state.showBackground !== false ? 'show' : 'hide'}
+                    onChange={(v) => update({ showBackground: v === 'show' })}
+                    options={[
+                      { value: 'show', label: 'Show Background' },
+                      { value: 'hide', label: 'Hide (OBS transparent)' },
+                    ]}
+                  />
+                  <span className="bp-hint">Hide gives a clean transparent background for OBS Studio.</span>
                 </div>
               </div>
+            </section>
 
-              <div className="bp-field">
-                <span className="bp-field-label">Background</span>
-                <Segmented
-                  ariaLabel="Show or hide background"
-                  value={state.showBackground !== false ? 'show' : 'hide'}
-                  onChange={(v) => update({ showBackground: v === 'show' })}
-                  options={[
-                    { value: 'show', label: 'Show Background' },
-                    { value: 'hide', label: 'Hide (OBS transparent)' },
-                  ]}
-                />
-                <span className="bp-hint">Hide gives a clean transparent background for OBS Studio.</span>
+            <section className="bp-card">
+              <div className="bp-card-head">
+                <h2>Map &amp; Thumbnail</h2>
+                <button type="button" className="bp-btn bp-btn-ghost bp-btn-sm" onClick={() => update({ mapImage: mapArtPath(state.mapName) })}>
+                  Use map art
+                </button>
               </div>
-            </div>
-
-            <div className="bp-texture-slot">
-              <TextureField value={state.accentTexture || ''} onChange={(v) => update({ accentTexture: v })} />
-            </div>
-
-            <div className="bp-map-row">
-              <div className="bp-field bp-map-select-field">
-                <span className="bp-field-label">Map name</span>
-                <select
-                  className="bp-input bp-select"
-                  value={MAP_OPTIONS.includes(state.mapName) ? state.mapName : ''}
-                  onChange={(e) => { if (e.target.value) setMap(e.target.value); }}
-                  aria-label="Map selector"
-                >
-                  {!MAP_OPTIONS.includes(state.mapName) && <option value="">{state.mapName || 'CUSTOM'}</option>}
-                  {MAP_OPTIONS.map((m) => <option key={m} value={m}>{m}</option>)}
-                </select>
-              </div>
-              <div className="bp-field">
-                <span className="bp-field-label">Map name text</span>
-                <input
-                  className="bp-input"
-                  value={state.mapName}
-                  onChange={(e) => update({ mapName: e.target.value.toUpperCase() })}
-                  placeholder="MAP NAME"
-                  aria-label="Map name text"
-                />
+              <div className="bp-map-compact">
+                <div className="bp-field">
+                  <span className="bp-field-label">Map Name</span>
+                  <select
+                    className="bp-input bp-select"
+                    value={MAP_OPTIONS.includes(state.mapName) ? state.mapName : ''}
+                    onChange={(e) => { if (e.target.value) setMap(e.target.value); }}
+                    aria-label="Map selector"
+                  >
+                    {!MAP_OPTIONS.includes(state.mapName) && <option value="">{state.mapName || 'CUSTOM'}</option>}
+                    {MAP_OPTIONS.map((m) => <option key={m} value={m}>{m}</option>)}
+                  </select>
+                </div>
+                <div className="bp-field">
+                  <span className="bp-field-label">Map Name Text</span>
+                  <input
+                    className="bp-input"
+                    value={state.mapName}
+                    onChange={(e) => update({ mapName: e.target.value.toUpperCase() })}
+                    placeholder="MAP NAME"
+                    aria-label="Map name text"
+                  />
+                </div>
               </div>
               <LogoField
                 label="Map thumbnail"
@@ -607,47 +651,37 @@ export default function BreakdownPanel() {
                 maxW={480}
                 maxH={1024}
               />
-              <button type="button" className="bp-btn bp-btn-ghost bp-btn-sm" onClick={() => update({ mapImage: mapArtPath(state.mapName) })}>
-                Use map art
-              </button>
-            </div>
+            </section>
 
-            <div className="bp-logos-grid">
-              <LogoField
-                label="Center broadcast logo"
-                value={state.centerLogo}
-                onChange={(v) => update({ centerLogo: v })}
-                maxW={640}
-                maxH={200}
-              />
-              <LogoField
-                label="Right branding panel logo"
-                value={state.brandingLogo}
-                onChange={(v) => update({ brandingLogo: v })}
-                maxW={420}
-                maxH={420}
-              />
-            </div>
+            <section className="bp-card">
+              <div className="bp-card-head">
+                <h2>Branding &amp; Texture</h2>
+                <span className="bp-muted">Divider texture and broadcast logos.</span>
+              </div>
+              <TextureField value={state.accentTexture || ''} onChange={(v) => update({ accentTexture: v })} />
+              <div className="bp-logos-grid bp-branding-logos">
+                <LogoField
+                  label="Center broadcast logo"
+                  value={state.centerLogo}
+                  onChange={(v) => update({ centerLogo: v })}
+                  maxW={640}
+                  maxH={200}
+                />
+                <LogoField
+                  label="Right branding panel logo"
+                  value={state.brandingLogo}
+                  onChange={(v) => update({ brandingLogo: v })}
+                  maxW={420}
+                  maxH={420}
+                />
+              </div>
+            </section>
           </section>
         )}
 
         {tab === 'stats' && (
           <section className="bp-tab-panel bp-stats-split" role="tabpanel">
             <div className="bp-stats-col">
-              <section className="bp-card">
-                <div className="bp-card-head">
-                  <h2>Teams</h2>
-                  <div className="bp-row">
-                    <span className="bp-muted">Logos, tags, scores, and win/loss results.</span>
-                    <button type="button" className="bp-btn bp-btn-sm" onClick={swapTeams}>⇄ Swap Teams</button>
-                  </div>
-                </div>
-                <div className="bp-two-col">
-                  {renderTeamSettings('left')}
-                  {renderTeamSettings('right')}
-                </div>
-              </section>
-
               <section className="bp-card">
                 <div className="bp-card-head">
                   <h2>Team Breakdown — 5v5 Players</h2>
@@ -666,68 +700,6 @@ export default function BreakdownPanel() {
                   <h2>Map Breakdown — Stats & Round Timeline</h2>
                   <span className="bp-muted">Stats comparison and round-by-round timeline.</span>
                 </div>
-
-              <div className="bp-field bp-stat-icon-color">
-                <span className="bp-field-label">Stat Icon Color</span>
-                <div className="bp-row bp-wrap">
-                  <input
-                    type="color"
-                    className="bp-color"
-                    value={/^#[0-9a-fA-F]{6}$/.test(state.statIconColor || '') ? state.statIconColor : '#fffbd3'}
-                    onChange={(e) => update({ statIconColor: e.target.value })}
-                    aria-label="Stat icon color picker"
-                  />
-                  <input
-                    className="bp-input bp-hex-input"
-                    value={state.statIconColor || '#fffbd3'}
-                    onChange={(e) => {
-                      const v = e.target.value;
-                      if (/^#[0-9a-fA-F]{6}$/.test(v)) update({ statIconColor: v });
-                    }}
-                    placeholder="#fffbd3"
-                    aria-label="Stat icon hex color"
-                  />
-                  <button
-                    type="button"
-                    className="bp-btn bp-btn-ghost bp-btn-sm"
-                    onClick={() => update({ statIconColor: '#fffbd3' })}
-                  >
-                    Reset
-                  </button>
-                </div>
-                <span className="bp-hint">Recolors the four center stat icons on the Map Breakdown overlay.</span>
-              </div>
-
-              <div className="bp-field bp-stat-icon-color">
-                <span className="bp-field-label">Timeline Divider Line Color</span>
-                <div className="bp-row bp-wrap">
-                  <input
-                    type="color"
-                    className="bp-color"
-                    value={/^#[0-9a-fA-F]{6}$/.test(state.timelineLineColor || '') ? state.timelineLineColor : '#ffffff'}
-                    onChange={(e) => update({ timelineLineColor: e.target.value })}
-                    aria-label="Timeline divider line color picker"
-                  />
-                  <input
-                    className="bp-input bp-hex-input"
-                    value={state.timelineLineColor || '#ffffff'}
-                    onChange={(e) => {
-                      const v = e.target.value;
-                      if (/^#[0-9a-fA-F]{6}$/.test(v)) update({ timelineLineColor: v });
-                    }}
-                    placeholder="#ffffff"
-                    aria-label="Timeline divider line hex color"
-                  />
-                  <button
-                    type="button"
-                    className="bp-btn bp-btn-ghost bp-btn-sm"
-                    onClick={() => update({ timelineLineColor: '#ffffff' })}
-                  >
-                    Reset
-                  </button>
-                </div>
-                <span className="bp-hint">Sets the horizontal line under the round numbers on the Map Breakdown overlay.</span>
-              </div>
 
               <div className="bp-two-col">
                 {renderMapControls('left')}
@@ -803,33 +775,6 @@ export default function BreakdownPanel() {
           </section>
         )}
 
-        {tab === 'obs' && (
-          <section className="bp-card bp-tab-panel" role="tabpanel">
-            <div className="bp-card-head">
-              <h2>OBS Links</h2>
-              <span className="bp-muted">Add each link as a Browser Source at 1920 × 1080 with a transparent background.</span>
-            </div>
-            <div className="bp-links-grid">
-              {obsLinks.map((l) => (
-                <div className="bp-link-card" key={l.key}>
-                  <div className="bp-link-info">
-                    <div className="bp-link-label">{l.label} — 1920 × 1080</div>
-                    <code className="bp-link-url">{origin}{l.path}</code>
-                  </div>
-                  <div className="bp-row">
-                    <button type="button" className="bp-btn bp-btn-sm" onClick={() => copyUrl(l.key, l.path)}>
-                      {copied === l.key ? 'Copied!' : 'Copy URL'}
-                    </button>
-                    <a className="bp-btn bp-btn-ghost bp-btn-sm" href={l.path} target="_blank" rel="noreferrer">
-                      Open Preview
-                    </a>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <p className="bp-hint">In OBS Studio, create a Browser Source, paste the URL, set Width to 1920 and Height to 1080, and enable transparent background.</p>
-          </section>
-        )}
       </div>
     </div>
   );

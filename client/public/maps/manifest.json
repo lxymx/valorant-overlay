@@ -44,6 +44,10 @@
     "path": "/maps/tall/Split.webp"
   },
   {
+    "name": "SUMMIT",
+    "path": "/maps/tall/Summit.webp"
+  },
+  {
     "name": "SUNSET",
     "path": "/maps/tall/Sunset.webp"
   }

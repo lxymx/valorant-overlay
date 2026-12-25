@@ -9,6 +9,7 @@ app.use(express.json({ limit: '25mb' }));
 
 const DATA_FILE = path.join(__dirname, 'settings.json');
 const AS_STATE_FILE = path.join(__dirname, 'agent-select-state.json');
+const BD_STATE_FILE = path.join(__dirname, 'breakdown-state.json');
 
 const DEFAULT_SETTINGS = {
   overlays: {
@@ -110,6 +111,63 @@ app.post('/api/agent-select-state', (req, res) => {
   saveAsState(asState);
   const payload = `data: ${JSON.stringify({ ...asState, _from: from })}\n\n`;
   asClients.forEach((client) => {
+    try { client.write(payload); } catch (e) { /* ignore */ }
+  });
+  res.json({ ok: true });
+});
+
+// ---- breakdown shared state (team + map breakdown overlays) ----
+function loadBdState() {
+  try {
+    if (fs.existsSync(BD_STATE_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(BD_STATE_FILE, 'utf8'));
+      if (parsed && typeof parsed === 'object') return parsed;
+    }
+  } catch (e) {
+    // ignore
+  }
+  return {};
+}
+
+let bdState = loadBdState();
+const bdClients = new Set();
+
+function saveBdState(s) {
+  try {
+    fs.writeFileSync(BD_STATE_FILE, JSON.stringify(s));
+  } catch (e) {
+    // ignore
+  }
+}
+
+app.get('/api/breakdown-state', (req, res) => {
+  if (String(req.headers.accept || '').includes('text/event-stream')) {
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache, no-transform',
+      Connection: 'keep-alive',
+      'X-Accel-Buffering': 'no',
+    });
+    res.write(`data: ${JSON.stringify({ ...bdState, _from: 'server' })}\n\n`);
+    bdClients.add(res);
+    const ping = setInterval(() => {
+      try { res.write(': ping\n\n'); } catch (e) { /* ignore */ }
+    }, 25000);
+    req.on('close', () => {
+      clearInterval(ping);
+      bdClients.delete(res);
+    });
+    return;
+  }
+  res.json(bdState);
+});
+
+app.post('/api/breakdown-state', (req, res) => {
+  const from = req.get('x-client-id') || 'unknown';
+  bdState = { ...bdState, ...(req.body || {}) };
+  saveBdState(bdState);
+  const payload = `data: ${JSON.stringify({ ...bdState, _from: from })}\n\n`;
+  bdClients.forEach((client) => {
     try { client.write(payload); } catch (e) { /* ignore */ }
   });
   res.json({ ok: true });

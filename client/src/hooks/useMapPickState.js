@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { DEFAULT_MAP_PICK, DEFAULT_MAP_PICK_BO5 } from '../data/mapPickDefault';
 
-const STORAGE_KEY = 'mp-state';
 const CHANNEL = 'mp-state';
 const API_URL = '/api/map-pick-state';
 const CLIENT_ID = `mp-${Math.random().toString(36).slice(2)}-${Date.now().toString(36)}`;
@@ -92,54 +91,33 @@ export function setSeriesFormat(prev, seriesFormat) {
   return next;
 }
 
-function load() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return normalizeMapPick(JSON.parse(raw));
-  } catch (e) { /* ignore */ }
-  return normalizeMapPick(null);
-}
-
-function save(s) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (e) { /* ignore */ }
-}
-
-let pushTimer = null;
-let pushPayload = null;
 let ignoreRemoteUntil = 0;
 
 function pushRemote(next) {
-  pushPayload = next;
-  if (pushTimer) return;
-  pushTimer = setTimeout(() => {
-    const body = pushPayload;
-    pushTimer = null;
-    pushPayload = null;
-    if (!body) return;
-    fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-client-id': CLIENT_ID },
-      body: JSON.stringify(body),
-    }).catch(() => { /* backend not available (static build) */ });
-  }, 120);
+  fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-client-id': CLIENT_ID },
+    body: JSON.stringify(next),
+  }).catch(() => { /* backend not available */ });
 }
 
 export function useMapPickState() {
-  const [state, setState] = useState(load);
+  const [state, setState] = useState(() => normalizeMapPick(null));
   const stateRef = useRef(state);
   stateRef.current = state;
 
   useEffect(() => {
-    const onStorage = (e) => {
-      if (e.key === STORAGE_KEY) setState(load());
-    };
-    const bc = new BroadcastChannel(CHANNEL);
-    bc.onmessage = () => setState(load());
-    window.addEventListener('storage', onStorage);
-    return () => {
-      window.removeEventListener('storage', onStorage);
-      bc.close();
-    };
+    let cancelled = false;
+    fetch(API_URL)
+      .then((r) => r.json())
+      .then((data) => {
+        if (cancelled) return;
+        if (data && typeof data === 'object' && Object.keys(data).length) {
+          setState(normalizeMapPick(data));
+        }
+      })
+      .catch(() => { /* backend not available */ });
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => {
@@ -156,9 +134,7 @@ export function useMapPickState() {
       const remoteRev = Number(rest.mpRev) || 0;
       const currentRev = Number(stateRef.current.mpRev) || 0;
       if (remoteRev && remoteRev <= currentRev) return;
-      const next = normalizeMapPick(rest);
-      save(next);
-      setState(next);
+      setState(normalizeMapPick(rest));
     };
     return () => { try { es.close(); } catch (e) { /* ignore */ } };
   }, []);
@@ -169,7 +145,6 @@ export function useMapPickState() {
       const next = normalizeMapPick(merged);
       next.mpRev = Date.now();
       ignoreRemoteUntil = Date.now() + 1000;
-      save(next);
       try {
         const bc = new BroadcastChannel(CHANNEL);
         bc.postMessage('update');
@@ -180,32 +155,15 @@ export function useMapPickState() {
     });
   }, []);
 
-  const persistTimerRef = useRef(null);
-
   const debouncedUpdate = useCallback((patch) => {
     setState((prev) => {
       const merged = typeof patch === 'function' ? patch(prev) : { ...prev, ...patch };
       const next = normalizeMapPick(merged);
       next.mpRev = Date.now();
       ignoreRemoteUntil = Date.now() + 1000;
-      if (persistTimerRef.current) clearTimeout(persistTimerRef.current);
-      persistTimerRef.current = setTimeout(() => {
-        save(next);
-        try {
-          const bc = new BroadcastChannel(CHANNEL);
-          bc.postMessage('update');
-          bc.close();
-        } catch (e) { /* ignore */ }
-        pushRemote(next);
-      }, 130);
+      pushRemote(next);
       return next;
     });
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (persistTimerRef.current) clearTimeout(persistTimerRef.current);
-    };
   }, []);
 
   const reset = useCallback(() => {

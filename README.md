@@ -33,3 +33,5 @@ npm run build
 ```
 
 The static files are written to `client/dist/`.
+
+Click [here](https://youtu.be/gfRTff76E90) for a sample.

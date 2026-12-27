@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { DEFAULT_MAP_PICK, DEFAULT_MAP_PICK_BO5 } from '../data/mapPickDefault';
+import { DEFAULT_MAP_BAN_STYLE, DEFAULT_MAP_PICK, DEFAULT_MAP_PICK_BO5 } from '../data/mapPickDefault';
 
 const CHANNEL = 'mp-state';
 const API_URL = '/api/map-pick-state';
@@ -10,6 +10,45 @@ function normalizeTeam(team, fallback) {
   base.tag = String(base.tag || fallback.tag).toUpperCase().slice(0, 4);
   base.logo = base.logo || '';
   return base;
+}
+
+function normalizeHex(value, fallback) {
+  return /^#[0-9a-fA-F]{6}$/.test(value || '') ? value : fallback;
+}
+
+function clampNumber(value, min, max, fallback) {
+  const num = Number(value);
+  return Number.isFinite(num) ? Math.min(max, Math.max(min, num)) : fallback;
+}
+
+function normalizeBanStyle(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const rawSponsors = Array.isArray(src.sponsorLogos) ? src.sponsorLogos : [];
+  const interval = Number(src.sponsorIntervalSec);
+  return {
+    accent: normalizeHex(src.accent, DEFAULT_MAP_BAN_STYLE.accent),
+    headerBg: normalizeHex(src.headerBg, DEFAULT_MAP_BAN_STYLE.headerBg),
+    boxBg: normalizeHex(src.boxBg, DEFAULT_MAP_BAN_STYLE.boxBg),
+    dimColor: normalizeHex(src.dimColor, DEFAULT_MAP_BAN_STYLE.dimColor),
+    dimOpacity: clampNumber(src.dimOpacity, 0, 1, DEFAULT_MAP_BAN_STYLE.dimOpacity),
+    sponsorBarBg: normalizeHex(src.sponsorBarBg, DEFAULT_MAP_BAN_STYLE.sponsorBarBg),
+    mapNameColor: normalizeHex(src.mapNameColor, DEFAULT_MAP_BAN_STYLE.mapNameColor),
+    backgroundImage: typeof src.backgroundImage === 'string' ? src.backgroundImage.trim() : '',
+    headerTexture: typeof src.headerTexture === 'string' ? src.headerTexture.trim() : '',
+    headerTextureOpacity: clampNumber(src.headerTextureOpacity, 0, 1, DEFAULT_MAP_BAN_STYLE.headerTextureOpacity),
+    emptyBackgroundImage: typeof src.emptyBackgroundImage === 'string' ? src.emptyBackgroundImage.trim() : '',
+    sponsorBarImage: typeof src.sponsorBarImage === 'string' ? src.sponsorBarImage.trim() : '',
+    deciderLogo: src.deciderLogo === undefined || src.deciderLogo === null
+      ? DEFAULT_MAP_BAN_STYLE.deciderLogo
+      : String(src.deciderLogo).trim(),
+    sponsorLogos: rawSponsors.map((item, i) => ({
+      id: typeof item?.id === 'string' && item.id ? item.id : `sponsor-${i + 1}`,
+      src: typeof item?.src === 'string' ? item.src.trim() : '',
+    })),
+    sponsorIntervalSec: Number.isFinite(interval) && interval > 0
+      ? Math.min(600, Math.max(0.5, interval))
+      : DEFAULT_MAP_BAN_STYLE.sponsorIntervalSec,
+  };
 }
 
 export function formatCounts(seriesFormat) {
@@ -27,19 +66,29 @@ export function normalizeMapPick(parsed) {
   next.showBackground = next.showBackground !== false;
   next.team1 = normalizeTeam(next.team1, def.team1);
   next.team2 = normalizeTeam(next.team2, def.team2);
+  next.style = normalizeBanStyle(next.style);
   const bans = Array.isArray(next.bans) ? next.bans : [];
-  next.bans = Array.from({ length: counts.bans }, (_, i) => ({
-    team: bans[i]?.team === 'team2' ? 'team2' : 'team1',
-    map: String(bans[i]?.map || def.bans[i].map).toUpperCase(),
-  }));
+  next.bans = Array.from({ length: counts.bans }, (_, i) => {
+    const rawMap = bans[i]?.map;
+    return {
+      team: bans[i]?.team === 'team2' ? 'team2' : 'team1',
+      map: rawMap === undefined || rawMap === null ? def.bans[i].map : String(rawMap).toUpperCase(),
+    };
+  });
   const maps = Array.isArray(next.maps) ? next.maps : [];
   next.maps = Array.from({ length: counts.maps }, (_, i) => {
     const base = def.maps[i] || DEFAULT_MAP_PICK.maps[2];
     const src = maps[i] || base;
-    const pick = src.pick === 'decider' ? 'decider' : src.pick === 'team2' ? 'team2' : 'team1';
+    const rawMap = src.map;
+    const rawPick = src.pick;
+    const pick = rawPick === 'decider' || rawPick === 'team1' || rawPick === 'team2'
+      ? rawPick
+      : rawPick === '' || rawPick === null
+        ? ''
+        : (base.pick || '');
     return {
-      map: String(src.map || base.map).toUpperCase(),
-      def: src.def === 'team2' ? 'team2' : 'team1',
+      map: rawMap === undefined || rawMap === null ? base.map : String(rawMap).toUpperCase(),
+      def: src.def === 'team2' ? 'team2' : src.def === '' || src.def === 'none' || src.def === null ? '' : 'team1',
       pick,
       finished: src.finished === true,
       score1: String(src.score1 ?? ''),
@@ -64,8 +113,8 @@ export function setSeriesFormat(prev, seriesFormat) {
     next.maps = Array.from({ length: 5 }, (_, i) => {
       if (i === 4) {
         return {
-          map: existingMaps[4]?.map || 'ICEBOX',
-          def: existingMaps[4]?.def === 'team2' ? 'team2' : 'team1',
+          map: existingMaps[4]?.map ?? 'ICEBOX',
+          def: existingMaps[4]?.def === 'team2' ? 'team2' : existingMaps[4]?.def === '' || existingMaps[4]?.def === 'none' || existingMaps[4]?.def === null ? '' : 'team1',
           pick: 'decider',
           finished: existingMaps[4]?.finished === true,
           score1: String(existingMaps[4]?.score1 ?? ''),
@@ -103,6 +152,7 @@ function pushRemote(next) {
 
 export function useMapPickState() {
   const [state, setState] = useState(() => normalizeMapPick(null));
+  const [hydrated, setHydrated] = useState(false);
   const stateRef = useRef(state);
   stateRef.current = state;
 
@@ -116,7 +166,8 @@ export function useMapPickState() {
           setState(normalizeMapPick(data));
         }
       })
-      .catch(() => { /* backend not available */ });
+      .catch(() => { /* backend not available */ })
+      .finally(() => { if (!cancelled) setHydrated(true); });
     return () => { cancelled = true; };
   }, []);
 
@@ -170,9 +221,10 @@ export function useMapPickState() {
     update((prev) => ({
       ...(prev.seriesFormat === 'bo5' ? DEFAULT_MAP_PICK_BO5 : DEFAULT_MAP_PICK),
       seriesFormat: prev.seriesFormat === 'bo5' ? 'bo5' : 'bo3',
+      animationTrigger: (Number(prev.animationTrigger) || 0) + 1,
       mpRev: Date.now(),
     }));
   }, [update]);
 
-  return [state, update, reset, debouncedUpdate];
+  return [state, update, reset, debouncedUpdate, hydrated];
 }

@@ -1,5 +1,6 @@
-import { memo, useEffect, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { useMapPickState } from '../hooks/useMapPickState';
+import { DEFAULT_MAP_BAN_STYLE } from '../data/mapPickDefault';
 import { mapArtPath } from '../data/breakdownDefault';
 import './map-pick.css';
 
@@ -27,7 +28,25 @@ function mpMapArtPath(mapName) {
 }
 
 function wideMapPath(mapName) {
+  if (String(mapName || '').toUpperCase() === 'SUMMIT') return mpMapArtPath(mapName);
   return mpMapArtPath(mapName).replace('/maps/tall/', '/maps/wide/');
+}
+
+function preloadImage(src) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    const done = () => resolve();
+    img.onload = () => {
+      if (img.decode) img.decode().then(done).catch(done);
+      else done();
+    };
+    img.onerror = done;
+    img.src = src;
+    if (img.complete) {
+      if (img.decode) img.decode().then(done).catch(done);
+      else done();
+    }
+  });
 }
 
 const LogoTile = memo(function LogoTile({ logo, tag, className }) {
@@ -116,7 +135,6 @@ const MpMapColumn = memo(function MpMapColumn({
   winnerTag,
   winnerLogo,
   initialFinished,
-  animationTrigger,
   introDelayMs,
 }) {
   return (
@@ -128,7 +146,6 @@ const MpMapColumn = memo(function MpMapColumn({
           alt={mapName}
           loading="eager"
           decoding="sync"
-          style={{ animationDelay: `${introDelayMs || 0}ms` }}
           onError={(e) => {
             const fallback = mpMapArtPath(mapName);
             if (!e.currentTarget.src.endsWith(fallback)) {
@@ -160,10 +177,17 @@ const MpMapColumn = memo(function MpMapColumn({
 });
 
 export default function OverlayMapPick({ previewState = null }) {
-  const [ownState] = useMapPickState();
+  const [ownState, , , , hydrated] = useMapPickState();
   const state = previewState || ownState;
-  const [initialFinished] = useState(() => (state.maps || []).map((m) => !!m.finished));
+  const ready = previewState ? true : hydrated;
+  const style = { ...DEFAULT_MAP_BAN_STYLE, ...(state?.style || {}) };
+  const [initialFinished, setInitialFinished] = useState(() => (state.maps || []).map((m) => !!m.finished));
+  const [introActive, setIntroActive] = useState(false);
   const [bdTexture, setBdTexture] = useState(readBreakdownTexture);
+  const rootRef = useRef(null);
+  const stateRef = useRef(state);
+  const startTokenRef = useRef(0);
+  stateRef.current = state;
 
   useEffect(() => {
     const onStorage = (e) => {
@@ -173,21 +197,56 @@ export default function OverlayMapPick({ previewState = null }) {
     return () => window.removeEventListener('storage', onStorage);
   }, []);
 
-  // Preload map artwork once.
-  useEffect(() => {
-    const names = ['ABYSS', 'ASCENT', 'BIND', 'BREEZE', 'CORRODE', 'FRACTURE', 'HAVEN', 'ICEBOX', 'LOTUS', 'PEARL', 'SPLIT', 'SUMMIT', 'SUNSET'];
+  const preloadActiveMaps = useCallback(async () => {
+    const current = stateRef.current || {};
+    const names = new Set();
+    (current.maps || []).forEach((m) => { if (m?.map) names.add(String(m.map).toUpperCase()); });
+    (current.bans || []).forEach((b) => { if (b?.map) names.add(String(b.map).toUpperCase()); });
+    const srcs = new Set();
     names.forEach((name) => {
-      const tall = new Image();
-      tall.src = `/maps/tall/${name.charAt(0)}${name.slice(1).toLowerCase()}.webp`;
-      tall.decode().catch(() => {});
-      const wide = new Image();
-      wide.src = `/maps/wide/${name.charAt(0)}${name.slice(1).toLowerCase()}.webp`;
-      wide.decode().catch(() => {});
-      const summit2 = new Image();
-      summit2.src = '/maps/tall/Summit2.webp';
-      summit2.decode().catch(() => {});
+      srcs.add(wideMapPath(name));
+      srcs.add(mpMapArtPath(name));
     });
+    const tasks = Array.from(srcs).map((src) => preloadImage(src));
+    if (rootRef.current) {
+      rootRef.current.querySelectorAll('.mp-map-img, .mp-ban-art').forEach((img) => {
+        if (img.decode) tasks.push(img.decode().catch(() => {}));
+      });
+    }
+    if (!tasks.length) return;
+    await Promise.race([
+      Promise.all(tasks),
+      new Promise((resolve) => setTimeout(resolve, 5000)),
+    ]);
   }, []);
+
+  const startIntro = useCallback(async () => {
+    const token = ++startTokenRef.current;
+    const currentMaps = (stateRef.current?.maps) || [];
+    setInitialFinished(currentMaps.map((m) => !!m.finished));
+    if (rootRef.current) {
+      rootRef.current.classList.remove('intro-active');
+      void rootRef.current.offsetWidth;
+    }
+    setIntroActive(false);
+    await preloadActiveMaps();
+    if (token !== startTokenRef.current) return;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (token !== startTokenRef.current) return;
+        setIntroActive(true);
+      });
+    });
+  }, [preloadActiveMaps]);
+
+  const mapSignature = `${state.seriesFormat}:${(state.maps || []).length}`;
+
+  useEffect(() => {
+    if (!ready) return;
+    startIntro();
+  }, [ready, state.animationTrigger, mapSignature, startIntro]);
+
+  if (!ready) return null;
 
   const customTexture = bdTexture || '';
   const maps = state.maps || [];
@@ -201,12 +260,14 @@ export default function OverlayMapPick({ previewState = null }) {
   const isBo5 = state.seriesFormat === 'bo5';
   return (
     <div
-      className={`mp-root ${isBo5 ? 'mp-format-bo5' : ''}`}
+      ref={rootRef}
+      className={`mp-root ${isBo5 ? 'mp-format-bo5' : ''}${introActive ? ' intro-active' : ''}`}
       data-bg={state.showBackground !== false ? 'on' : 'off'}
       data-texture={customTexture ? 'custom' : 'default'}
       style={{
-        '--accent-color': state.accent,
+        '--accent-color': style.accent,
         '--accent-texture': customTexture ? `url("${customTexture}")` : 'none',
+        '--mp-intro-delay': `${state.introDelayMs || 0}ms`,
       }}
     >
       {state.showBackground !== false && <div className="mp-backdrop" aria-hidden="true" />}
@@ -247,7 +308,6 @@ export default function OverlayMapPick({ previewState = null }) {
                 winnerTag={winnerTag}
                 winnerLogo={winnerLogo}
                 initialFinished={initialFinished[i]}
-                animationTrigger={state.animationTrigger}
                 introDelayMs={state.introDelayMs}
               />
             );

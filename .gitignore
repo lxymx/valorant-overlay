@@ -28,3 +28,4 @@ server/agent-select-state.json
 
 server/breakdown-state.json
 server/map-pick-state.json
+server/mapban-state.json

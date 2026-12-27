@@ -327,7 +327,7 @@ html:has(.bd-route) body {
   left: 0;
   right: 0;
   overflow: hidden;
-  z-index: 1;
+  z-index: 0;
   pointer-events: none;
 }
 
@@ -403,7 +403,7 @@ html:has(.bd-route) body {
   top: 50%;
   z-index: 20;
   transform: translateY(-50%);
-  z-index: 20;
+  z-index: 30;
   display: flex;
   flex-direction: column;
   gap: 20px;

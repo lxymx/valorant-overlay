@@ -153,23 +153,8 @@ const TABS = [
 export default function BreakdownPanel() {
   const [state, update, reset] = useBreakdownState();
   const [agentState] = useAgentSelectState();
-  const [copied, setCopied] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
   const [tab, setTab] = useState('visual');
-
-  const origin = typeof window !== 'undefined' ? window.location.origin : '';
-  const obsLinks = [
-    { key: 'team', label: 'Team Breakdown', path: '/overlay/team-breakdown' },
-    { key: 'map', label: 'Map Breakdown', path: '/overlay/map-breakdown' },
-  ];
-
-  const copyUrl = async (key, path) => {
-    try {
-      await navigator.clipboard.writeText(`${origin}${path}`);
-    } catch (e) { /* clipboard may be blocked */ }
-    setCopied(key);
-    setTimeout(() => setCopied(''), 1500);
-  };
 
   const setTeam = (side, patch) => {
     const key = side === 'left' ? 'leftTeam' : 'rightTeam';
@@ -443,18 +428,6 @@ export default function BreakdownPanel() {
           <h1 className="bp-title">Breakdown Panel</h1>
         </div>
         <div className="bp-topbar-right">
-          {obsLinks.map((l) => (
-            <button
-              key={l.key}
-              type="button"
-              className={`bp-btn bp-btn-ghost bp-btn-sm bp-obslink ${copied === l.key ? 'is-copied' : ''}`}
-              onClick={() => copyUrl(l.key, l.path)}
-              title={`Copy ${l.label} OBS browser source link`}
-            >
-              <span className="bp-obslink-name">{l.label}</span>
-              <span className="bp-obslink-action" aria-hidden="true">{copied === l.key ? 'Copied!' : 'Copy Link'}</span>
-            </button>
-          ))}
           <span className="bp-live-pill"><span className="bp-live-dot" /> Live sync</span>
           <button
             type="button"

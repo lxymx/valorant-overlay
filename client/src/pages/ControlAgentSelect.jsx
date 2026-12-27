@@ -45,7 +45,6 @@ export default function ControlAgentSelect() {
   const [pickerSide, setPickerSide] = useState('left');
   const [pickerIndex, setPickerIndex] = useState(0);
   const [autoAdvance, setAutoAdvance] = useState(true);
-  const [copied, setCopied] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [nameColorDraft, setNameColorDraft] = useState(state.playerNameColor || '#e8d59b');
@@ -262,14 +261,6 @@ export default function ControlAgentSelect() {
     }
   };
 
-  const copyObsLink = async () => {
-    try {
-      await navigator.clipboard.writeText(`${window.location.origin}/overlay/agent-select`);
-    } catch (e) { /* clipboard may be blocked */ }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  };
-
   const filteredAgents = AGENT_LIST.filter((a) => {
     const roleOk = roleFilter === 'All' || a.role === roleFilter;
     const searchOk = !search.trim() || a.name.toLowerCase().includes(search.trim().toLowerCase());
@@ -443,9 +434,6 @@ export default function ControlAgentSelect() {
           >
             <span className="cas-dot" />
             {showStats ? 'Hide Stats' : 'Show Stats'}
-          </button>
-          <button type="button" className="cas-btn cas-btn-ghost" onClick={copyObsLink}>
-            {copied ? 'Copied!' : 'Copy OBS Link'}
           </button>
         </div>
       </header>

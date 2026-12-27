@@ -60,6 +60,37 @@
   gap: 10px;
 }
 
+.cmp-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #24304a;
+}
+
+.cmp-tab {
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid #24304a;
+  background: #0e1420;
+  color: #8a93a6;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.cmp-tab:hover {
+  color: #ffffff;
+  border-color: #ff4655;
+}
+
+.cmp-tab.active {
+  background: linear-gradient(135deg, #d93644, #ff5f6d);
+  border-color: transparent;
+  color: #ffffff;
+}
+
 .cmp-card {
   background: #121826;
   border: 1px solid #24304a;
@@ -421,9 +452,332 @@
   color: #ffffff;
 }
 
+.cmp-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.cmp-style-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.cmp-color-control {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #24304a;
+  border-radius: 9px;
+  background: #1a2236;
+}
+
+.cmp-color-control-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cmp-color-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cmp-opacity-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cmp-range {
+  flex: 1 1 140px;
+  min-width: 0;
+  accent-color: #ff4655;
+}
+
+.cmp-value-pill {
+  min-width: 46px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #c7cfdd;
+}
+
+.cmp-upload-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #24304a;
+  border-radius: 9px;
+  background: #1a2236;
+}
+
+.cmp-upload-preview {
+  width: 100%;
+  height: 92px;
+  border-radius: 7px;
+  border: 1px dashed #33405c;
+  background: #0e1420;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: #6f7b90;
+  font-size: 11px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.cmp-upload-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.cmp-upload-preview.is-bg {
+  aspect-ratio: 16 / 9;
+  height: auto;
+  max-height: 190px;
+}
+
+.cmp-upload-preview.is-strip {
+  height: 52px;
+}
+
+.cmp-upload-preview.is-cover img {
+  object-fit: cover;
+}
+
+.cmp-sponsor-manager {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cmp-sponsor-empty {
+  padding: 10px;
+  border: 1px dashed #24304a;
+  border-radius: 8px;
+}
+
+.cmp-sponsor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cmp-sponsor-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid #24304a;
+  border-radius: 9px;
+  background: #1a2236;
+}
+
+.cmp-sponsor-index {
+  width: 22px;
+  flex: 0 0 22px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #c7b3ff;
+}
+
+.cmp-sponsor-thumb {
+  width: 120px;
+  height: 48px;
+  flex: 0 0 120px;
+}
+
+.cmp-sponsor-url {
+  flex: 1 1 220px;
+}
+
+.cmp-sponsor-actions {
+  flex-wrap: nowrap;
+}
+
+.cmp-head-top {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.cmp-head-subtitle {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid #24304a;
+  border-radius: 9px;
+  background: #1a2236;
+}
+
+.cmp-team-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+  align-items: stretch;
+}
+
+.cmp-team-grid .cmp-team {
+  height: 100%;
+}
+
+.cmp-sequence {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cmp-seq-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid #24304a;
+  border-radius: 10px;
+  background: #1a2236;
+  min-width: 0;
+}
+
+.cmp-seq-card.is-ban {
+  border-color: rgba(255, 70, 85, 0.34);
+  background: linear-gradient(180deg, rgba(255, 70, 85, 0.08), #1a2236 70px);
+}
+
+.cmp-seq-card.is-pick {
+  border-color: rgba(139, 92, 246, 0.42);
+  background: linear-gradient(180deg, rgba(139, 92, 246, 0.1), #1a2236 70px);
+}
+
+.cmp-seq-card.is-decider {
+  border-color: rgba(212, 160, 23, 0.5);
+  background: linear-gradient(180deg, rgba(212, 160, 23, 0.12), #1a2236 70px);
+}
+
+.cmp-seq-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.cmp-seq-number {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  background: #0e1420;
+  border: 1px solid #24304a;
+  font-size: 12px;
+  font-weight: 800;
+  color: #c7cfdd;
+}
+
+.cmp-seq-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.cmp-seq-title {
+  margin: 0;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.cmp-seq-meta {
+  font-size: 10px;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: #8a93a6;
+}
+
+.cmp-seq-type {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1px solid;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  flex: 0 0 auto;
+}
+
+.cmp-seq-type.is-ban {
+  color: #ffb3ba;
+  background: rgba(255, 70, 85, 0.18);
+  border-color: rgba(255, 70, 85, 0.45);
+}
+
+.cmp-seq-type.is-pick {
+  color: #c7b3ff;
+  background: rgba(123, 63, 228, 0.22);
+  border-color: rgba(123, 63, 228, 0.5);
+}
+
+.cmp-seq-type.is-decider {
+  color: #f5d58a;
+  background: rgba(212, 160, 23, 0.15);
+  border-color: rgba(212, 160, 23, 0.5);
+}
+
+.cmp-seq-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cmp-seq-body .cmp-radio {
+  padding: 6px 8px;
+  font-size: 11px;
+  flex: 1 1 0;
+  justify-content: center;
+}
+
+.cmp-style-grid > .cmp-color-control:last-child {
+  grid-column: 1 / -1;
+}
+
 @media (max-width: 1100px) {
   .cmp-grid-2,
-  .cmp-grid-3 {
+  .cmp-grid-3,
+  .cmp-style-grid,
+  .cmp-sequence,
+  .cmp-head-top,
+  .cmp-team-grid {
     grid-template-columns: 1fr;
+  }
+
+  .cmp-sponsor-row {
+    flex-wrap: wrap;
+  }
+
+  .cmp-sponsor-actions {
+    flex-wrap: wrap;
   }
 }

@@ -10,12 +10,31 @@ export const MP_TEAM_OPTIONS = [
   { value: 'team2', label: 'Team 2' },
 ];
 
+export const DEFAULT_MAP_BAN_STYLE = {
+  accent: '#7000ff',
+  headerBg: '#181920',
+  boxBg: '#1c1d24',
+  dimColor: '#0f1016',
+  dimOpacity: 0.55,
+  sponsorBarBg: '#14151c',
+  mapNameColor: '#ffffff',
+  backgroundImage: '',
+  headerTexture: '',
+  headerTextureOpacity: 0.35,
+  emptyBackgroundImage: '',
+  sponsorBarImage: '',
+  deciderLogo: '/assets/decider-vct.png',
+  sponsorLogos: [],
+  sponsorIntervalSec: 4,
+};
+
 export const DEFAULT_MAP_PICK = {
   seriesFormat: 'bo3',
   accent: '#d93644',
   accent2: '#ff5f6d',
   subtitle: 'MAP RESULT',
   showBackground: true,
+  style: { ...DEFAULT_MAP_BAN_STYLE },
   team1: { tag: 'VLR', logo: '' },
   team2: { tag: 'PRX', logo: '' },
   bans: [
@@ -40,6 +59,7 @@ export const DEFAULT_MAP_PICK_BO5 = {
   accent2: '#ff5f6d',
   subtitle: 'MAP RESULT',
   showBackground: true,
+  style: { ...DEFAULT_MAP_BAN_STYLE },
   team1: { tag: 'VLR', logo: '' },
   team2: { tag: 'PRX', logo: '' },
   bans: [

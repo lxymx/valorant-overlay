@@ -11,6 +11,7 @@ const DATA_FILE = path.join(__dirname, 'settings.json');
 const AS_STATE_FILE = path.join(__dirname, 'agent-select-state.json');
 const BD_STATE_FILE = path.join(__dirname, 'breakdown-state.json');
 const MP_STATE_FILE = path.join(__dirname, 'map-pick-state.json');
+const MB_STATE_FILE = path.join(__dirname, 'mapban-state.json');
 
 const DEFAULT_SETTINGS = {
   overlays: {
@@ -226,6 +227,63 @@ app.post('/api/map-pick-state', (req, res) => {
   saveMpState(mpState);
   const payload = `data: ${JSON.stringify({ ...mpState, _from: from })}\n\n`;
   mpClients.forEach((client) => {
+    try { client.write(payload); } catch (e) { /* ignore */ }
+  });
+  res.json({ ok: true });
+});
+
+// ---- mapban lower-third shared state (separate from map-pick) ----
+function loadMbState() {
+  try {
+    if (fs.existsSync(MB_STATE_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(MB_STATE_FILE, 'utf8'));
+      if (parsed && typeof parsed === 'object') return parsed;
+    }
+  } catch (e) {
+    // ignore
+  }
+  return {};
+}
+
+let mbState = loadMbState();
+const mbClients = new Set();
+
+function saveMbState(s) {
+  try {
+    fs.writeFileSync(MB_STATE_FILE, JSON.stringify(s));
+  } catch (e) {
+    // ignore
+  }
+}
+
+app.get('/api/mapban-state', (req, res) => {
+  if (String(req.headers.accept || '').includes('text/event-stream')) {
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache, no-transform',
+      Connection: 'keep-alive',
+      'X-Accel-Buffering': 'no',
+    });
+    res.write(`data: ${JSON.stringify({ ...mbState, _from: 'server' })}\n\n`);
+    mbClients.add(res);
+    const ping = setInterval(() => {
+      try { res.write(': ping\n\n'); } catch (e) { /* ignore */ }
+    }, 25000);
+    req.on('close', () => {
+      clearInterval(ping);
+      mbClients.delete(res);
+    });
+    return;
+  }
+  res.json(mbState);
+});
+
+app.post('/api/mapban-state', (req, res) => {
+  const from = req.get('x-client-id') || 'unknown';
+  mbState = { ...mbState, ...(req.body || {}) };
+  saveMbState(mbState);
+  const payload = `data: ${JSON.stringify({ ...mbState, _from: from })}\n\n`;
+  mbClients.forEach((client) => {
     try { client.write(payload); } catch (e) { /* ignore */ }
   });
   res.json({ ok: true });

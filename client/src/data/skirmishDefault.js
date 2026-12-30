@@ -1,4 +1,4 @@
-const weaponFiles = import.meta.glob('../../../weapons/*Killfeed.webp', { eager: true, query: '?url', import: 'default' });
+const weaponFiles = import.meta.glob('../../public/weapons/*Killfeed.webp', { eager: true, query: '?url', import: 'default' });
 const weaponNames = Object.keys(weaponFiles)
   .map((path) => path.split('/').pop().replace(/Killfeed\.webp$/i, ''))
   .filter((name) => name.length > 0)

@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useSkirmishState } from '../hooks/useSkirmishState';
 import { agentIconSrc } from '../agentPortraits';
 
-const weaponModules = import.meta.glob('../../../weapons/*Killfeed.webp', { eager: true, query: '?url', import: 'default' });
+const weaponModules = import.meta.glob('../../public/weapons/*Killfeed.webp', { eager: true, query: '?url', import: 'default' });
 function weaponSrc(name) {
-  const key = `../../../weapons/${name}Killfeed.webp`;
-  return weaponModules[key] || weaponModules['../../../weapons/UnknownKillfeed.webp'] || weaponModules['../../../weapons/Killfeed.webp'];
+  const key = `../../public/weapons/${name}Killfeed.webp`;
+    return weaponModules[key] || weaponModules['../../public/weapons/UnknownKillfeed.webp'] || weaponModules['../../public/weapons/Killfeed.webp'];
 }
 import './skirmish-fonts.css';
 import './skirmish.css';

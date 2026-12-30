@@ -4,7 +4,15 @@
     radial-gradient(900px 420px at 15% -10%, rgba(255, 70, 85, 0.12), transparent 60%),
     #0b0f1a;
   color: #e6eaf2;
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: 'DINNextW1G';
+  font-weight: 500;
+}
+
+.cmp-root button,
+.cmp-root input,
+.cmp-root select,
+.cmp-root textarea {
+  font-weight: 500;
 }
 
 .cmp-topbar {
@@ -29,8 +37,12 @@
 
 .cmp-title {
   margin: 0;
-  font-size: 21px;
-  letter-spacing: 0.5px;
+  font-family: 'Tungsten';
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  text-transform: uppercase;
 }
 
 .cmp-live-pill {

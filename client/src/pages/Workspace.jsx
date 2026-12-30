@@ -30,6 +30,13 @@ const OVERLAYS = [
     previewImage: '/assets/previews/map-ban.png',
     showInControl: false,
   },
+  {
+    key: 'skirmish',
+    title: 'Skirmish',
+    overlayPath: '/overlay/skirmish',
+    controlPath: '/control/skirmish',
+    previewImage: '/assets/previews/Screenshot%202026-12-30%20183529.png',
+  },
 ];
 
 function OverlayThumb({ src, title }) {
@@ -38,7 +45,7 @@ function OverlayThumb({ src, title }) {
       className="hub-preview-img"
       src={src}
       alt={`${title} preview`}
-      style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center' }}
+      style={{ width: '100%', height: '100%', aspectRatio: '16 / 9', objectFit: 'cover', objectPosition: 'center' }}
       onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
     />
   );
@@ -74,6 +81,18 @@ const OVERLAY_OVERLAYS = [
     title: 'Map Ban',
     overlayPath: '/overlay/mapban',
     previewImage: '/assets/previews/map-ban.png',
+  },
+  {
+    key: 'skirmish',
+    title: 'Skirmish',
+    overlayPath: '/overlay/skirmish',
+    previewImage: '/assets/previews/Screenshot%202026-12-30%2018-34-58.png',
+  },
+  {
+    key: 'skirmish-cleanfeed',
+    title: 'Skirmish Clean Feed',
+    overlayPath: '/overlay/skirmish/cleanfeed',
+    previewImage: '/assets/previews/Screenshot%202026-12-30%2018-35-09.png',
   },
 ];
 

@@ -13,6 +13,8 @@ import OverlayMapPick from './pages/OverlayMapPick';
 import ControlMapPick from './pages/ControlMapPick';
 import OverlayMapBan from './pages/OverlayMapBan';
 import ControlMapBan from './pages/ControlMapBan';
+import OverlaySkirmish from './pages/OverlaySkirmish';
+import ControlSkirmish from './pages/ControlSkirmish';
 
 function Shell({ children }) {
   return (
@@ -42,6 +44,9 @@ export default function App() {
           <Route path="/overlay/mapban" element={<div className="mb-route"><OverlayMapBan /></div>} />
           <Route path="/mapban" element={<Navigate to="/overlay/mapban" replace />} />
           <Route path="/control/mapban" element={<ControlMapBan />} />
+          <Route path="/overlay/skirmish" element={<div className="sk-route"><OverlaySkirmish /></div>} />
+          <Route path="/overlay/skirmish/cleanfeed" element={<div className="sk-route"><OverlaySkirmish cleanFeed /></div>} />
+          <Route path="/control/skirmish" element={<ControlSkirmish />} />
           <Route path="/control/breakdown" element={<BreakdownPanel />} />
           <Route path="/workspace" element={<Shell><Workspace view="control" /></Shell>} />
           <Route path="/overlays" element={<Shell><Workspace view="overlay" /></Shell>} />

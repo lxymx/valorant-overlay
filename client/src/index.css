@@ -29,12 +29,47 @@
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
 body {
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: 'DINNextW1G';
+  font-weight: 500;
   background: var(--bg);
   color: var(--text);
 }
 
+html,
+body,
+#root,
+button,
+input,
+select,
+textarea {
+  font-family: 'DINNextW1G';
+}
+
+button,
+input,
+select,
+textarea {
+  font-weight: 500;
+}
+
+h1,
+h2,
+h3 {
+  font-family: 'Tungsten';
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  line-height: 1.05;
+}
+
 a { color: var(--accent-2); text-decoration: none; }
+
+.app button,
+.app input,
+.app select,
+.app textarea {
+  font-weight: 500;
+}
 
 .app { display: flex; height: 100vh; }
 
@@ -48,10 +83,13 @@ a { color: var(--accent-2); text-decoration: none; }
   gap: 6px;
 }
 .sidebar h1 {
-  font-size: 18px;
+  font-family: 'Tungsten';
+  font-weight: 700;
+  font-size: 24px;
   margin: 0 0 18px;
   padding: 0 12px;
-  letter-spacing: 1.2px;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
   text-transform: uppercase;
   color: #ffffff;
 }
@@ -69,7 +107,7 @@ a { color: var(--accent-2); text-decoration: none; }
   padding: 11px 14px 11px 16px;
   border-radius: 10px;
   color: #c7cfdd;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.2px;
   display: block;
   border: 1px solid transparent;
@@ -169,7 +207,8 @@ a { color: var(--accent-2); text-decoration: none; }
   padding: 8px 14px;
   border-radius: 8px;
   cursor: pointer;
-  font-weight: 600;
+  font-family: 'DINNextW1G';
+  font-weight: 500;
   transition: background 0.2s;
 }
 .btn:hover { background: var(--accent-hover); }
@@ -377,9 +416,12 @@ h3 { margin: 0 0 8px; }
 
 .hub-title {
   margin: 0;
-  font-size: 28px;
-  font-weight: 800;
-  letter-spacing: 0.4px;
+  font-family: 'Tungsten';
+  font-size: 30px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
   color: #ffffff;
 }
 
@@ -427,9 +469,12 @@ h3 { margin: 0 0 8px; }
 
 .hub-card-title {
   margin: 0;
-  font-size: 18px;
+  font-family: 'Tungsten';
+  font-size: 21px;
   font-weight: 700;
-  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
   color: #ffffff;
 }
 

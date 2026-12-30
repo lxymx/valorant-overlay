@@ -4,7 +4,15 @@
     radial-gradient(900px 420px at 15% -10%, rgba(255, 70, 85, 0.12), transparent 60%),
     var(--bg);
   color: var(--text);
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: 'DINNextW1G';
+  font-weight: 500;
+}
+
+.bp-root button,
+.bp-root input,
+.bp-root select,
+.bp-root textarea {
+  font-weight: 500;
 }
 
 .bp-topbar {
@@ -30,8 +38,12 @@
 
 .bp-title {
   margin: 0;
-  font-size: 21px;
-  letter-spacing: 0.5px;
+  font-family: 'Tungsten';
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  text-transform: uppercase;
 }
 
 .bp-live-pill {
@@ -303,7 +315,7 @@
 
 .bp-hex-input {
   width: 96px;
-  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-family: 'DINNextW1G';
 }
 
 .bp-preset {

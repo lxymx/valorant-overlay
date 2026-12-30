@@ -23,9 +23,11 @@ Thumbs.db
 
 # Local reference screenshots
 Screenshot *.png
+!client/public/assets/previews/Screenshot *.png
 
 server/agent-select-state.json
 
 server/breakdown-state.json
 server/map-pick-state.json
 server/mapban-state.json
+server/skirmish-state.json

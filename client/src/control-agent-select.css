@@ -34,11 +34,21 @@
 .cas-topbar-center { justify-content: center; }
 .cas-topbar-right { justify-content: flex-end; }
 
+.cas-root button,
+.cas-root input,
+.cas-root select,
+.cas-root textarea {
+  font-weight: 500;
+}
+
 .cas-title {
   margin: 0;
-  font-size: 16px;
+  font-family: 'Tungsten';
+  font-size: 22px;
   font-weight: 700;
-  letter-spacing: 0.2px;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -60,9 +70,12 @@
 
 .cas-card-title {
   margin: 0;
-  font-size: 15px;
+  font-family: 'Tungsten';
+  font-size: 18px;
   font-weight: 700;
-  letter-spacing: 0.2px;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  text-transform: uppercase;
 }
 
 .cas-btn {
@@ -695,7 +708,7 @@
   cursor: pointer;
 }
 .cas-color-hex {
-  font-family: monospace;
+  font-family: 'DINNextW1G';
   font-size: 11px;
   color: #9ba8b6;
   text-transform: uppercase;

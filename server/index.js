@@ -12,6 +12,7 @@ const AS_STATE_FILE = path.join(__dirname, 'agent-select-state.json');
 const BD_STATE_FILE = path.join(__dirname, 'breakdown-state.json');
 const MP_STATE_FILE = path.join(__dirname, 'map-pick-state.json');
 const MB_STATE_FILE = path.join(__dirname, 'mapban-state.json');
+const SK_STATE_FILE = path.join(__dirname, 'skirmish-state.json');
 
 const DEFAULT_SETTINGS = {
   overlays: {
@@ -284,6 +285,63 @@ app.post('/api/mapban-state', (req, res) => {
   saveMbState(mbState);
   const payload = `data: ${JSON.stringify({ ...mbState, _from: from })}\n\n`;
   mbClients.forEach((client) => {
+    try { client.write(payload); } catch (e) { /* ignore */ }
+  });
+  res.json({ ok: true });
+});
+
+// ---- skirmish shared state (top scoreboard overlay) ----
+function loadSkState() {
+  try {
+    if (fs.existsSync(SK_STATE_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(SK_STATE_FILE, 'utf8'));
+      if (parsed && typeof parsed === 'object') return parsed;
+    }
+  } catch (e) {
+    // ignore
+  }
+  return {};
+}
+
+let skState = loadSkState();
+const skClients = new Set();
+
+function saveSkState(s) {
+  try {
+    fs.writeFileSync(SK_STATE_FILE, JSON.stringify(s));
+  } catch (e) {
+    // ignore
+  }
+}
+
+app.get('/api/skirmish-state', (req, res) => {
+  if (String(req.headers.accept || '').includes('text/event-stream')) {
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache, no-transform',
+      Connection: 'keep-alive',
+      'X-Accel-Buffering': 'no',
+    });
+    res.write(`data: ${JSON.stringify({ ...skState, _from: 'server' })}\n\n`);
+    skClients.add(res);
+    const ping = setInterval(() => {
+      try { res.write(': ping\n\n'); } catch (e) { /* ignore */ }
+    }, 25000);
+    req.on('close', () => {
+      clearInterval(ping);
+      skClients.delete(res);
+    });
+    return;
+  }
+  res.json(skState);
+});
+
+app.post('/api/skirmish-state', (req, res) => {
+  const from = req.get('x-client-id') || 'unknown';
+  skState = { ...skState, ...(req.body || {}) };
+  saveSkState(skState);
+  const payload = `data: ${JSON.stringify({ ...skState, _from: from })}\n\n`;
+  skClients.forEach((client) => {
     try { client.write(payload); } catch (e) { /* ignore */ }
   });
   res.json({ ok: true });

@@ -928,7 +928,7 @@ export default function ControlAgentSelect() {
                   }}
                   placeholder="#e8d59b"
                   aria-label="Player name hex color"
-                  style={{ width: 96, fontFamily: 'monospace' }}
+                  style={{ width: 96 }}
                 />
                 <button
                   type="button"
@@ -956,7 +956,7 @@ export default function ControlAgentSelect() {
                   }}
                   placeholder="Side default"
                   aria-label="Card background tint hex color"
-                  style={{ width: 108, fontFamily: 'monospace' }}
+                  style={{ width: 108 }}
                 />
                 <button
                   type="button"
